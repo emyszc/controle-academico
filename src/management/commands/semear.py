@@ -13,15 +13,15 @@ CURSOS = [
 ]
 
 TIPOS_DOCUMENTOS = [
-    { 'nome': 'RG',                              'obrigatorio':  True, 'arquivo_obrigatorio': False },
-    { 'nome': 'CPF',                             'obrigatorio':  True, 'arquivo_obrigatorio': False },
-    { 'nome': 'Comprovante de Residência',       'obrigatorio':  True, 'arquivo_obrigatorio': False },
-    { 'nome': 'Conclusão de Ensino Fundamental', 'obrigatorio':  True, 'arquivo_obrigatorio': False },
-    { 'nome': 'Histórico Escolar',               'obrigatorio':  True, 'arquivo_obrigatorio': False },
-    { 'nome': 'Foto 3x4',                        'obrigatorio': False, 'arquivo_obrigatorio':  True },
-    { 'nome': 'Certidão de Nascimento',          'obrigatorio': False, 'arquivo_obrigatorio': False },
-    { 'nome': 'Quitação Eleitoral',              'obrigatorio': False, 'arquivo_obrigatorio': False },
-    { 'nome': 'Quitação Militar',                'obrigatorio': False, 'arquivo_obrigatorio': False },
+    { 'nome': 'RG',                                             'obrigatorio':  True, 'arquivo_obrigatorio': False },
+    { 'nome': 'CPF',                                            'obrigatorio':  True, 'arquivo_obrigatorio': False },
+    { 'nome': 'Comprovante de Residência',                      'obrigatorio':  True, 'arquivo_obrigatorio': False },
+    { 'nome': 'Certificado de Conclusão de Ensino Fundamental', 'obrigatorio':  True, 'arquivo_obrigatorio': False },
+    { 'nome': 'Histórico Escolar',                              'obrigatorio':  True, 'arquivo_obrigatorio': False },
+    { 'nome': 'Foto 3x4',                                       'obrigatorio': False, 'arquivo_obrigatorio':  True },
+    { 'nome': 'Certidão de Nascimento',                         'obrigatorio': False, 'arquivo_obrigatorio': False },
+    { 'nome': 'Quitação Eleitoral',                             'obrigatorio': False, 'arquivo_obrigatorio': False },
+    { 'nome': 'Quitação Militar',                               'obrigatorio': False, 'arquivo_obrigatorio': False },
 ]
 
 TURMAS = ['A', 'B', 'Única']
