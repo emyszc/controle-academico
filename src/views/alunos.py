@@ -8,7 +8,7 @@ from src.models import Aluno, Documento, TipoDocumento
 from src.views.cursos import contexto_basico_curso
 
 
-def aluno_documentos(matricula=None, aluno=None):
+def aluno_documentos(matricula=None, aluno=None, dados_aluno=None):
     documentos = []
 
     if not aluno:
@@ -24,16 +24,32 @@ def aluno_documentos(matricula=None, aluno=None):
                 documento = Documento(tipo=tipo_documento)
                 documentos.append(DocumentoForm(instance=documento))
 
-    return aluno, documentos
+    form = AlunoForm(dados_aluno, instance=aluno)
+
+    return aluno, documentos, form
 
 def aluno(request, matricula):
     if not request.user.is_authenticated:
         return redirect('login')
 
-    aluno, documentos = aluno_documentos(matricula)
+    aluno, documentos, dados_basicos_form = aluno_documentos(matricula, dados_aluno=request.POST)
 
     if aluno:
-        return render(request, 'alunos/aluno.html', { 'aluno': aluno, 'documentos': documentos })
+        if request.method == 'POST':
+            if dados_basicos_form.is_valid():
+                dados_basicos_form.save()
+                messages.success(request, 'Dados alterados com sucesso!')
+            else:
+                if dados_basicos_form.errors:
+                    for campo, erros in dados_basicos_form.errors.items():
+                        for erro in erros:
+                            messages.error(request, f'[{campo}] {erro}')
+
+        return render(request, 'alunos/aluno.html', {
+            'aluno': aluno,
+            'documentos': documentos,
+            'dados_basicos_form': dados_basicos_form
+        })
 
     return HttpResponseNotFound()
 
@@ -81,8 +97,8 @@ def enviar_documento(request, matricula):
                     for erro in erros:
                         messages.error(campo, f'[{campo}] {erro}')
 
-        _, documentos = aluno_documentos(aluno=aluno)
+        _, documentos, form = aluno_documentos(aluno=aluno)
 
-        return render(request, 'alunos/aluno.html', { 'aluno': aluno, 'documentos': documentos })
+        return render(request, 'alunos/aluno.html', { 'aluno': aluno, 'documentos': documentos, 'dados_basicos_form': form })
 
     return HttpResponseNotFound()

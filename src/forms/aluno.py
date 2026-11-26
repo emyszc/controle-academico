@@ -1,7 +1,7 @@
 
 from django import forms
 
-from src.models import Aluno, CursoTurma
+from src.models import Aluno
 
 
 class AlunoForm(forms.ModelForm):
@@ -9,19 +9,14 @@ class AlunoForm(forms.ModelForm):
         model = Aluno
         fields = ('nome', 'email', 'matricula', 'data_nascimento', 'curso_turma')
 
-    def clean(self):
-        data = super().clean()
+    def clean_curso_turma(self):
+        curso_turma = self.cleaned_data.get('curso_turma')
 
-        if curso_turma_id := self.data.get('curso_turma', None):
-            if curso_turma := CursoTurma.objects.filter(pk=curso_turma_id).first():
-                data['curso_turma'] = curso_turma
+        if curso_turma:
+            return curso_turma
 
-        if not data.get('curso_turma'):
-            self.add_error('curso_turma', 'Este campo é obrigatório.')
+        if self.instance and self.instance.curso_turma:
+            return self.instance.curso_turma
 
-        return data
+        raise forms.ValidationError('Este campo é obrigatório.')
 
-    def save(self, commit = True):
-        self.instance.curso_turma = self.cleaned_data['curso_turma']
-
-        return super().save(commit)
