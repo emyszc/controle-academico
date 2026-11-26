@@ -1,5 +1,8 @@
 from django.db import models
 
+from .tipo_documento import TipoDocumento
+
+
 class Aluno(models.Model):
     nome = models.CharField(max_length=150, verbose_name="Nome Completo")
     email = models.EmailField(unique=True, verbose_name="E-mail")
@@ -21,3 +24,40 @@ class Aluno(models.Model):
         if foto := self.documento_set.filter(tipo__nome='Foto 3x4').first():
             if foto.arquivo:
                 return foto.arquivo.url
+
+    def serializado(self, docs_total = None, docs_obrigatorios_total = None):
+        if docs_total is None:
+            docs_total = TipoDocumento.objects.count()
+
+        if docs_obrigatorios_total is None:
+            docs_obrigatorios_total = TipoDocumento.objects.filter(obrigatorio=True).count()
+
+        docs_enviados = self.documento_set.count()
+        docs_obrigatorios_enviados = self.documento_set.filter(tipo__obrigatorio=True).count()
+    
+        if docs_enviados == docs_total:
+            situacao = 'completo'
+        elif docs_obrigatorios_enviados == docs_obrigatorios_total:
+            situacao = 'apto'
+        else:
+            situacao = 'pendente'
+    
+        resumo_dados = ''
+        resumo_dados += ' '.join(map(lambda doc: doc.informacao.lower(), self.documento_set.exclude(informacao=None)))
+        resumo_dados += ' '.join([self.nome.lower(), self.email.lower(), self.matricula.lower()])
+
+        return {
+            'biblioteca': True,
+            'curso': self.curso_turma.curso.nome,
+            'curso_id': str(self.curso_turma.curso.id),
+            'disciplina': True,
+            'docs': self.documento_set.count(),
+            'docs_obrigatorios_enviados': self.documento_set.filter(tipo__obrigatorio=True).count(),
+            'matricula': self.matricula,
+            'nome': self.nome,
+            'situacao': situacao,
+            'turma': f'{self.curso_turma.ano}º ano - Turma {self.curso_turma.turma.nome}',
+            'turma_id': str(self.curso_turma.turma.id),
+            'resumo_dados': resumo_dados,
+            'curso_turma_id': str(self.curso_turma.id),
+        }

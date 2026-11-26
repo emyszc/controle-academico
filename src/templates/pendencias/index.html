@@ -1,112 +1,164 @@
 {% extends 'compartilhado/pagina-basica.html' %}
 
 {% load static %}
+{% load filtros_customizados %}
 
 {% block conteudo_principal %}
 <div class="container d-flex flex-column gap-2">
-    <div class="d-flex flex-column gap-2">
-        <div>
-            <h1 class="title">Pendências — Documentos de Conclusão</h1>
-            <p class="subtitle">Acompanhe a situação de todos os alunos por turma e identifique pendências.</p>
+    <div class="d-flex flex-column gap-2 mt-2">
+        <div class="d-flex text-success gap-2 align-text-center">
+            <div class="d-flex flex-column align-text-center justify-content-center">
+                <i class="bi bi-list-check fs-1"></i>
+            </div>
+
+            <div class="d-flex flex-column align-text-center justify-content-center">
+                <h1 class="title">Pendências — Documentos de Conclusão</h1>
+                <p class="subtitle">Acompanhe a situação de todos os alunos por turma e identifique pendências.</p>
+            </div>
         </div>
-        <div class="d-flex gap-5">
-            <div class="d-flex gap-2"><b>{{ resumo.completo }}</b><span>Completos</span></div>
-            <div class="d-flex gap-2"><b>{{ resumo.apto }}</b><span>Aptos</span></div>
-            <div class="d-flex gap-2"><b>{{ resumo.pendente }}</b><span>Pendentes</span></div>
+        <div class="d-flex gap-5 justify-content-end">
+            <div class="d-flex gap-2 p-2 border border-2 rounded-3 border-success text-success bg-success bg-opacity-10"><b>{{ resumo.completo }}</b><span>Completos</span></div>
+            <div class="d-flex gap-2 p-2 border border-2 rounded-3 border-info text-info bg-info bg-opacity-10"><b>{{ resumo.apto }}</b><span>Aptos</span></div>
+            <div class="d-flex gap-2 p-2 border border-2 rounded-3 border-danger text-danger bg-danger bg-opacity-10"><b>{{ resumo.pendente }}</b><span>Pendentes</span></div>
         </div>
     </div>
 
-    <form class="mt-3">
-        <div class="d-flex">
-            <select class="form-select" name="curso" onchange="this.form.submit()">
-                <option value="">Todos os cursos</option>
-                {% for curso in cursos %}
-                <option value="{{ curso.id }}" {% if curso.id == id_curso_selecionado %}selected{% endif %}>{{ curso.nome }}</option>
-                {% endfor %}
-            </select>
+    <form class="mt-3 p-2 border border-success rounded">
+        <h4 class="text-success"><i class="bi bi-clipboard2-fill"></i> Busca de Alunos</h4>
 
-            <select class="form-select" name="turma_ano" onchange="this.form.submit()">
-              <option value="">Todas as turmas</option>
-              {% for ano in anos %}
-                <optgroup label="{{ano}}º Ano">
-                  {% for turma in turmas %}
-                    <option
-                      value="{{turma.nome}}_{{ano}}"
-                      {% if turma.nome == turma_selecionada and ano == ano_selecionado %}selected{% endif %}
-                    >{{ano}}º - Turma {{ turma.nome }}</option>
-                  {% endfor %}
-                </optgroup>
-              {% endfor %}
-            </select>
+        <div class="d-flex flex-column gap-2">
+            <div class="row">
+                <div class="col">
+                    <select class="form-select" name="curso" onchange="this.form.submit()">
+                        <option value="">Todos os cursos</option>
+                        {% for curso in cursos %}
+                        <option value="{{ curso.id }}" {% if curso.id == id_curso_selecionado %}selected{% endif %}>{{ curso.nome }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
 
-            <select class="form-select" name="situacao" onchange="this.form.submit()">
-                <option value="">Todas as situações</option>
-                {% for o in opcoes_situacao %}
-                <option value="{{ o.valor }}" {% if o.sel %}selected{% endif %}>{{ o.nome }}</option>
-                {% endfor %}
-            </select>
+                <div class="col">
+                    <select class="form-select" name="turma_ano" onchange="this.form.submit()">
+                    <option value="">Todas as turmas</option>
+                    {% for ano in anos %}
+                        <optgroup label="{{ano}}º Ano">
+                        {% for turma in turmas %}
+                            <option
+                            value="{{turma.nome}}_{{ano}}"
+                            {% if turma.nome == turma_selecionada and ano == ano_selecionado %}selected{% endif %}
+                            >{{ano}}º - Turma {{ turma.nome }}</option>
+                        {% endfor %}
+                        </optgroup>
+                    {% endfor %}
+                    </select>
+                </div>
 
-            <input class="form-control" name="busca" value="{{ busca }}" placeholder="Nome ou matrícula...">
-            <button class="btn btn-outline-success d-flex gap-2" type="submit"><i class="bi bi-funnel"></i>
-                Filtrar</button>
-            <a class="btn btn-outline-secondary d-flex gap-2" href="{% url 'pendencias' %}"><i class="bi bi-trash3"></i>
-                Limpar</a>
+                <div class="col">
+                    <select class="form-select" name="situacao" onchange="this.form.submit()">
+                        <option value="">Todas as situações</option>
+                        {% for o in opcoes_situacao %}
+                        <option value="{{ o.valor }}" {% if o.sel %}selected{% endif %}>{{ o.nome }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input class="form-control" name="busca" value="{{ busca }}" placeholder="Nome ou matrícula...">
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col d-flex justify-content-end">
+                    <button class="btn btn-outline-success d-flex gap-2" type="submit"><i class="bi bi-funnel"></i>Filtrar</button>
+
+                    <a class="btn btn-outline-secondary d-flex gap-2" href="{% url 'pendencias' %}"><i class="bi bi-trash3"></i>Limpar</a>
+                </div>
+            </div>
         </div>
     </form>
 
-    <table class="table table-hover table-striped">
-        <thead>
-            <tr>
-                <th>Matrícula</th>
-                <th>Nome</th>
-                <th>Docs</th>
-                <th>Bib.</th>
-                <th>Dis.</th>
-                <th>Status</th>
-            </tr>
-        </thead>
+    <div class="accordion d-flex flex-column gap-2" id="accordion-alunos">
+        {% for curso in cursos %}
+            <h3>{{ curso.nome }}</h3>
 
-        {% for g in grupos %}
-        <tbody class="grupo">
-            <tr class="grupo-head" onclick="this.parentElement.classList.toggle('fechado')">
-                <td colspan="6">
-                    <span class="seta">▾</span>
-                    <b>{{ g.curso }}</b> <span class="muted">— {{ g.turma }}</span>
-                    <span class="grupo-qtd">{{ g.alunos|length }} aluno{{ g.alunos|length|pluralize}}</span>
-                </td>
-            </tr>
+            {% for curso_turma in curso.curso_turmas %}
+                {% na_posicao_v2 grupos curso.pk curso_turma.pk as alunos %}
 
-            {% for a in g.alunos %}
-            <tr class="linha">
-                <td class="mat">{{ a.matricula }}</td>
-                <td><b>{{ a.nome }}</b></td>
-                <td class="c"><span class="docs s-{{ a.situacao }}">{{ a.docs }}/{{ docs_total }}</span>
-                </td>
-            <td class="c">{% if a.biblioteca %}<span class="ok">✓</span>{% else %}<span class="bad">✗</span>{% endif %}</td>
-            <td class="c">{% if a.disciplina %}<span class="ok">✓</span>{% else %}<span class="bad">✗</span>{% endif %}</td>
-            {% if a.situacao == 'completo' %}
-                <td class="c text-center"><span class="badge text-bg-success">{{ a.situacao|capfirst }}</span></td>
-            {% elif a.situacao == 'apto' %}
-                <td class="c text-center"><span class="badge text-bg-primary">{{ a.situacao|capfirst }}</span></td>
-            {% else %}
-                <td class="c text-center"><span class="badge text-bg-danger">{{ a.situacao|capfirst }}</span></td>
-            {% endif %}
-            </tr>
+                {% if alunos|length != 0 %}
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <div
+                                class="accordion-button"
+                                type="button"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#{{curso.pk}}_{{curso_turma.pk}}"
+                            >
+                                <div class="d-flex justify-content-between" style="width: 100%;">
+                                    <span>
+                                        {{ curso_turma.ano }}º - Turma {{ curso_turma.turma.nome }}
+                                    </span>
+        
+                                    <span class="text-muted">
+                                        {{ alunos|length }} aluno(s)
+                                    </span>
+                                </div>
+                            </div>
+                        </h2>
+                    </div>
+
+                    <div
+                        id="{{curso.pk}}_{{curso_turma.pk}}"
+                        class="accordion-collapse collapse"
+                        data-bs-parent="#accordion-alunos"
+                    >
+                        <table class="table table-hover table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Matrícula</th>
+                                    <th>Nome</th>
+                                    <th>Docs</th>
+                                    <th>Bib.</th>
+                                    <th>Dis.</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for a in alunos %}
+                                    <tr class="linha""">
+                                        <td class="mat">{{ a.matricula }}</td>
+                                        <td><b>{{ a.nome }}</b></td>
+                                        <td class="c"><span class="docs s-{{ a.situacao }}">{{ a.docs }}/{{ docs_total }}</span></td>
+                                        <td class="c">{% if a.biblioteca %}<span class="ok">✓</span>{% else %}<span class="bad">✗</span>{% endif %}</td>
+                                        <td class="c">{% if a.disciplina %}<span class="ok">✓</span>{% else %}<span class="bad">✗</span>{% endif %}</td>
+                                        {% if a.situacao == 'completo' %}
+                                            <td class="c text-center"><span class="badge text-bg-success">{{ a.situacao|capfirst }}</span></td>
+                                        {% elif a.situacao == 'apto' %}
+                                            <td class="c text-center"><span class="badge text-bg-primary">{{ a.situacao|capfirst }}</span></td>
+                                        {% else %}
+                                            <td class="c text-center"><span class="badge text-bg-danger">{{ a.situacao|capfirst }}</span></td>
+                                        {% endif %}
+                                    </tr>
+                                {% empty %}
+                                    <tr>
+                                        <td class="text-center muted" colspan="6">
+                                            <i class="bi bi-ban"></i>
+
+                                            Nenhum Aluno nessa Turma
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% endif %}
             {% endfor %}
-        </tbody>
-        {% empty %}
-        <tbody>
-            <tr>
-                <td colspan="6" class="vazio">Nenhum aluno encontrado com esses filtros.</td>
-            </tr>
-        </tbody>
         {% endfor %}
-
-        <tfoot>
-            <tr>
-                <td colspan="6" class="muted">{{ total_exibidos }} aluno{{ total_exibidos|pluralize }} exibido{{total_exibidos|pluralize }}</td>
-            </tr>
-        </tfoot>
-    </table>
+    </div>
 </div>
 {% endblock %}

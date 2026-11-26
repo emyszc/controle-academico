@@ -17,37 +17,6 @@ ALUNOS = [
 TOTAL_DOCS = 7
 
 
-def dados_aluno(aluno, docs_total, docs_obrigatorios_total):
-    docs_enviados = aluno.documento_set.count()
-    docs_obrigatorios_enviados = aluno.documento_set.filter(tipo__obrigatorio=True).count()
-
-    if docs_enviados == docs_total:
-        situacao = 'completo'
-    elif docs_obrigatorios_enviados == docs_obrigatorios_total:
-        situacao = 'apto'
-    else:
-        situacao = 'pendente'
-
-    resumo_dados = ''
-    resumo_dados += ' '.join(map(lambda doc: doc.informacao.lower(), aluno.documento_set.exclude(informacao=None)))
-    resumo_dados += ' '.join([aluno.nome.lower(), aluno.email.lower(), aluno.matricula.lower()])
-
-    return {
-        'biblioteca': True,
-        'curso': aluno.curso_turma.curso.nome,
-        'curso_id': str(aluno.curso_turma.curso.id),
-        'disciplina': True,
-        'docs': docs_enviados,
-        'docs_obrigatorios_enviados': docs_obrigatorios_enviados,
-        'matricula': aluno.matricula,
-        'nome': aluno.nome,
-        'situacao': situacao,
-        'turma': f'{aluno.curso_turma.ano}º ano - Turma {aluno.curso_turma.turma.nome}',
-        'turma_id': str(aluno.curso_turma.turma.id),
-        'resumo_dados': resumo_dados,
-    }
-
-
 def index(request):
     if not request.user.is_authenticated:
         return redirect('login')
@@ -73,7 +42,7 @@ def index(request):
     docs_obrigatorios_total = TipoDocumento.objects.filter(obrigatorio=True).count()
 
     alunos = [
-        dados_aluno(aluno, docs_total, docs_obrigatorios_total)
+        aluno.serializado(docs_total, docs_obrigatorios_total)
         for aluno in Aluno.objects.filter(**filtros)
     ]
     
@@ -87,28 +56,32 @@ def index(request):
     for s in ('completo', 'apto', 'pendente'):
         resumo[s] = sum(1 for a in alunos if a['situacao'] == s)
 
+    cursos = Curso.objects.order_by('nome').all()
+    alunos_por_curso = {}
+
     grupos = {}
     for aluno in alunos:
-        chave = (aluno['curso'], aluno['turma'])
-        if chave not in grupos:
-            grupos[chave] = []
-        grupos[chave].append(aluno)
+        chave = f'{aluno["curso_id"]}_{aluno["curso_turma_id"]}'
 
-    lista_grupos = []
-    for chave, lista in grupos.items():
-        lista_grupos.append({'curso': chave[0], 'turma': chave[1], 'alunos': lista})
+        grupos.setdefault(chave, [])
+        alunos_por_curso.setdefault(int(aluno['curso_id']), 0)
+
+        grupos[chave].append(aluno)
+        alunos_por_curso[int(aluno['curso_id'])] += 1
 
     opcoes_situacao = []
-    for v, n in (('completo', 'Completo'), ('pendente', 'Pendente'), ('incompleto', 'Incompleto')):
+    for v, n in (('completo', 'Completo'), ('apto', 'Apto'), ('pendente', 'Pendente')):
         opcoes_situacao.append({'valor': v, 'nome': n, 'sel': v == situacao})
 
+
     contexto = {
-        'grupos': lista_grupos,
+        'alunos_por_curso': alunos_por_curso,
+        'grupos': grupos,
         'resumo': resumo,
         'total_exibidos': len(alunos),
         'opcoes_situacao': opcoes_situacao,
         'busca': busca,
-        'cursos': Curso.objects.all(),
+        'cursos': cursos,
         'turmas': Turma.objects.all(),
         'anos': ['1', '2', '3'],
         'id_curso_selecionado': id_curso_selecionado,
@@ -116,4 +89,5 @@ def index(request):
         'turma_selecionada': turma_selecionada,
         'docs_total': docs_total,
     }
+
     return render(request, 'pendencias/index.html', contexto)
