@@ -117,6 +117,37 @@
 
                             <td class="text-center">
                               <div class="d-flex justify-content-center gap-2">
+                                <div id="confirmar_remocao_aluno" class="modal fade" tabindex="-1">
+                                  <div class="modal-dialog">
+                                    <div class="modal-content">
+                                      <div class="modal-header text-bg-success d-flex align-items-center">
+                                        <div class="d-flex gap-1">
+                                          <i class="bi bi-person-fill-x fs-5"></i>
+                                          <h4>Tem certeza?</h4>
+                                        </div>
+                                      </div>
+
+                                      <div class="modal-body">
+                                        <div class="d-flex flex-column">
+                                          <h5>Tem certeza que deseja excluir o(a) aluno(a)<br>{{aluno.nome}}?</h5>
+                                          <form method="POST" action="{% url 'deletar_aluno' aluno.matricula %}" class="d-flex justify-content-end w-100">
+                                            {% csrf_token %}
+
+                                            <button type="submit" class="btn btn-outline-success">
+                                              <i class="bi bi-check-circle-fill"></i>
+                                              SIM, quero excluir
+                                            </button>
+
+                                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                                              <i class="bi bi-x-circle-fill"></i>
+                                              NÃO
+                                            </button>
+                                          </form>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
 
                                 <a
                                   href="{% url 'aluno' aluno.matricula %}"
@@ -128,10 +159,12 @@
 
                                 <a
                                   href="#"
-                                  class="btn btn-outline-secondary btn-sm"
+                                  class="btn btn-outline-danger btn-sm"
+                                  data-bs-toggle="modal"
+                                  data-bs-target="#confirmar_remocao_aluno"
                                 >
-                                  <i class="bi bi-pencil"></i>
-                                  Editar
+                                  <i class="bi bi-trash"></i>
+                                  Excluir
                                 </a>
                               </div>
                             </td>

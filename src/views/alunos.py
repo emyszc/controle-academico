@@ -1,6 +1,6 @@
 
 from django.contrib import messages
-from django.http import HttpResponseNotFound
+from django.http import HttpResponseNotFound, HttpResponseNotAllowed
 from django.shortcuts import render, redirect
 
 from src.forms import AlunoForm, DocumentoForm
@@ -102,3 +102,22 @@ def enviar_documento(request, matricula):
         return render(request, 'alunos/aluno.html', { 'aluno': aluno, 'documentos': documentos, 'dados_basicos_form': form })
 
     return HttpResponseNotFound()
+
+
+def deletar(request, matricula):
+    if request.method == 'POST':
+        if not request.user.is_authenticated:
+            return redirect('login')
+
+        if aluno := Aluno.objects.filter(matricula=matricula).first():
+            curso = aluno.curso_turma.curso.codigo
+
+            aluno.delete()
+
+            messages.success(request, 'Aluno deletado com sucesso!')
+
+            return redirect(f'/cursos/{curso}/')
+
+        return HttpResponseNotFound()
+
+    return HttpResponseNotAllowed(['POST'])

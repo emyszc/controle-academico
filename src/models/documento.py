@@ -8,7 +8,7 @@ def caminho_documento_aluno(documento, nome_arquivo):
 
 
 class Documento(models.Model):
-    aluno = models.ForeignKey('Aluno', models.PROTECT)
+    aluno = models.ForeignKey('Aluno', models.CASCADE)
     tipo = models.ForeignKey('TipoDocumento', models.PROTECT)
     informacao = models.CharField(blank=True, null=True)
     arquivo = models.FileField(upload_to=caminho_documento_aluno, blank=True, null=True)
