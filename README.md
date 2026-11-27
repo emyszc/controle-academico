@@ -23,3 +23,15 @@
     - marco 1: Ambiente de Desenvolvimento e Repositório do Projeto Integrador
     - **Entrega atual**: Formulários de Login, Cadastro de Turma e Busca de Alunos
      
+ 6. instruções para instalar e rodar
+     Comando	          Finalidade
+
+    git clone URL -	Baixar o projeto
+
+    python -m venv .venv - Criar ambiente virtual
+
+    pip install -r requirements.txt	- Instalar dependências
+
+    python manage.py migrate	- Aplicar migrações no banco
+
+    python manage.py runserver -	Iniciar o servidor
