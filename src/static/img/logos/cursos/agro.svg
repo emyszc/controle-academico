@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 325 235" role="img" aria-labelledby="title desc">
+  <title id="title">Símbolo verde</title>
+  <desc id="desc">Símbolo verde estilizado com linhas internas brancas.</desc>
+
+  <g fill="#006400">
+    <!-- Forma principal esquerda -->
+    <path d="M26 69
+             L31 44
+             L67 45
+             C80 45 82 39 82 20
+             L107 20
+             L102 119
+             C101 151 111 166 133 169
+             C163 173 204 170 245 169
+             L250 209
+             L90 212
+             C65 212 53 200 51 177
+             C49 153 53 115 59 69
+             Z"/>
+
+    <!-- Forma superior e lateral direita -->
+    <path d="M118 45
+             L230 45
+             C260 45 277 55 286 83
+             L301 157
+             L246 157
+             L235 111
+             C230 86 218 77 199 77
+             L118 77
+             Z"/>
+  </g>
+
+  <!-- Linhas internas brancas -->
+  <g fill="none" stroke="#FFFF00" stroke-width="5" stroke-linecap="butt" stroke-linejoin="round">
+    <path d="M118 81 L176 115 L176 80"/>
+    <path d="M118 119 L205 119 L205 78"/>
+    <path d="M118 136 L218 136 L218 95"/>
+    <path d="M176 115 L205 136 L237 155"/>
+    <path d="M118 151 L237 151"/>
+  </g>
+</svg>

@@ -189,7 +189,7 @@
 
         <div class="modal-body">
           <form method="POST" action="{% url 'aluno' aluno.matricula %}" class="d-flex flex-column gap-2">
-            {% csrf_token %}
+            {% csrf_token %} 
 
             <div class="d-flex flex-column gap-1">
               <label for="nome" class="form-label">Nome</label>

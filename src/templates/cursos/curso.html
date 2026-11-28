@@ -117,7 +117,7 @@
 
                             <td class="text-center">
                               <div class="d-flex justify-content-center gap-2">
-                                <div id="confirmar_remocao_aluno" class="modal fade" tabindex="-1">
+                                <div id="confirmar_remocao_aluno_{{ aluno.matricula }}" class="modal fade" tabindex="-1">
                                   <div class="modal-dialog">
                                     <div class="modal-content">
                                       <div class="modal-header text-bg-success d-flex align-items-center">
@@ -161,7 +161,7 @@
                                   href="#"
                                   class="btn btn-outline-danger btn-sm"
                                   data-bs-toggle="modal"
-                                  data-bs-target="#confirmar_remocao_aluno"
+                                  data-bs-target="#confirmar_remocao_aluno_{{ aluno.matricula }}"
                                 >
                                   <i class="bi bi-trash"></i>
                                   Excluir

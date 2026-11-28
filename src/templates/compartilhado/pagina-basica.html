@@ -20,6 +20,28 @@
 
     <main class="page container mb-5 pb-5" style="background-color: rgba(255, 255, 255, 0.9)">
         <div class="mt-5">
+            {% if request.resolver_match.url_name != 'pendencias' %}
+            <div class="d-flex justify-content-end mb-3">
+                <button  type="button" class="btn btn-outline-secondary btn-sm" onclick="voltarPagina()"
+                    title="Voltar à página anterior">
+                    <i class="bi bi-arrow-left-circle-fill"></i>
+                    Voltar
+                </button>
+            </div>
+            
+            <script>
+                function voltarPagina() {
+                    if (
+                        document.referrer &&
+                        new URL(document.referrer).origin === window.location.origin
+                    ) {
+                        history.back();
+                    } else {
+                        window.location.href = "{% url 'pendencias' %}";
+                    }
+                }
+            </script>
+            {% endif %}
             {% block conteudo_principal %}
             {% endblock %}
         </div>

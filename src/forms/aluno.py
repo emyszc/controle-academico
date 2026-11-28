@@ -20,3 +20,4 @@ class AlunoForm(forms.ModelForm):
 
         raise forms.ValidationError('Este campo é obrigatório.')
 
+
