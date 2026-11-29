@@ -82,82 +82,115 @@
         </div>
     </form>
 
-    <div class="accordion d-flex flex-column gap-2" id="accordion-alunos">
+
+    <div class="according d-flex flex-column gap-2" id="accordion">
         {% for curso in cursos %}
-            <h3>{{ curso.nome }}</h3>
+            <div class="accordion-item">
+                <div class="accordion-header">
+                    <h2 class="accordion-button" data-bs-toggle="collapse" data-bs-target="#curso_{{ curso.codigo }}">
+                        <div class="d-flex border w-100 border-success rounded p-2 gap-3 align-items-center ">
+                            <img src="{% static 'img/logos/cursos/'|add:curso.codigo|add:'.svg' %}" width="90" height="90"/>
+                            <div class="vr text-success" style="width: 2px;"></div>
+                            <h3>{{ curso.nome }}</h3>
+                        </div>
+                    </h2>
+                </div>
 
-            {% for curso_turma in curso.curso_turmas %}
-                {% na_posicao_v2 grupos curso.pk curso_turma.pk as alunos %}
+                <div id="curso_{{ curso.codigo }}" class="collapse accordion-collapse border border-success rounded p-2" data-bs-parent="#accordion">
+                    <h4 class="d-flex gap-2 text-success">
+                        <i class="bi bi-people-fill"></i>
+                        Turmas do Curso
+                    </h4>
 
-                {% if alunos|length != 0 %}
-                    <div class="accordion-item">
-                        <h2 class="accordion-header">
-                            <div
-                                class="accordion-button"
-                                type="button"
-                                data-bs-toggle="collapse"
-                                data-bs-target="#{{curso.pk}}_{{curso_turma.pk}}"
-                            >
-                                <div class="d-flex justify-content-between" style="width: 100%;">
-                                    <span>
-                                        {{ curso_turma.ano }}º - Turma {{ curso_turma.turma.nome }}
-                                    </span>
-        
-                                    <span class="text-muted">
-                                        {{ alunos|length }} aluno(s)
-                                    </span>
+                    <div class="accordion" id="accordion-alunos-{{curso.codigo}}">
+                        {% for curso_turma in curso.curso_turmas %}
+                            {% na_posicao_v2 grupos curso.pk curso_turma.pk as alunos %}
+
+                            
+                            <div class="accordion-item">
+                                <div class="accordion-header">
+                                    <div class="accordion-button" data-bs-toggle="collapse" data-bs-target="#curso_turma_{{curso_turma.pk}}">
+                                        <div class="d-flex justify-content-between align-items-center px-2" style="width: 100%;">
+                                            <div class="d-flex gap-2 align-items-center">
+                                                <img src="{% static 'img/logos/cursos/cursos.svg' %}" width="50"/>
+
+                                                <div class="vr text-success"></div>
+
+                                                <div class="d-flex flex-column">
+                                                    <span class="fw-bold">{{ curso_turma.ano }}º Ano</span>
+                                                    <span class="text-success">Turma {{ curso_turma.turma.nome }}</span>
+                                                </div>
+                                            </div>
+                
+                                            <!-- <span class="badge text-success align-items-center rounded-pill p-2" style="background-color: rgba(0, 240, 0, 0.6);"> -->
+                                            <span class="badge text-bg-success align-items-center rounded-pill p-2">
+                                                <i class="bi bi-people-fill"></i>
+                                                {{ alunos|length }} aluno(s)
+                                            </span>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
-                        </h2>
+
+                            {% if alunos|length != 0 %}
+                                <div
+                                    id="curso_turma_{{curso_turma.pk}}"
+                                    class="accordion-collapse collapse"
+                                    data-bs-parent="#accordion-alunos-{{curso.codigo}}"
+                                > 
+                                    <table class="table table-hover table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>Matrícula</th>
+                                                <th>Nome</th>
+                                                <th>Docs</th>
+                                                <th>Bib.</th>
+                                                <th>Dis.</th>
+                                                <th class="text-center">Status</th>
+                                            </tr>
+                                        </thead>
+                                        
+                                        
+                                        <tbody>
+                                            {% for a in alunos %}
+                                            <a href="{% url 'aluno'  a.matricula %}"> CLIQUE AQUI </a>
+                                                <tr class="linha">
+                                                    <td class="mat">{{ a.matricula }}</td>
+                                                    <td><b>{{ a.nome }}</b></td>
+                                                    <td class="c"><span class="docs s-{{ a.situacao }}">{{ a.docs }}/{{ docs_total }}</span></td>
+                                                    <td class="c">{% if a.biblioteca %}<span class="ok">✓</span>{% else %}<span class="bad">✗</span>{% endif %}</td>
+                                                    <td class="c">{% if a.disciplina %}<span class="ok">✓</span>{% else %}<span class="bad">✗</span>{% endif %}</td>
+                                                    {% if a.situacao == 'completo' %}
+                                                        <td class="c text-center"><span class="badge text-bg-success">{{ a.situacao|capfirst }}</span></td>
+                                                    {% elif a.situacao == 'apto' %}
+                                                        <td class="c text-center"><span class="badge text-bg-primary">{{ a.situacao|capfirst }}</span></td>
+                                                    {% else %}
+                                                        <td class="c text-center"><span class="badge text-bg-danger">{{ a.situacao|capfirst }}</span></td>
+                                                    {% endif %}
+                                                </tr>
+                                            {% empty %}
+                                                <tr>
+                                                    <td class="text-center muted" colspan="6">
+                                                        <i class="bi bi-ban"></i>
+
+                                                        Nenhum Aluno nessa Turma
+                                                    </td>
+                                                </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    
+                                    
+                                    </table>
+                                </div>
+                            {% endif %}
+                        {% empty %}
+                            <h4 class="text-muted text-center">
+                                <i class="bi bi-ban"></i> Nenhuma Turma nesse Curso
+                            </h4>
+                        {% endfor %}
                     </div>
-
-                    <div
-                        id="{{curso.pk}}_{{curso_turma.pk}}"
-                        class="accordion-collapse collapse"
-                        data-bs-parent="#accordion-alunos"
-                    >
-                        <table class="table table-hover table-striped">
-                            <thead>
-                                <tr>
-                                    <th>Matrícula</th>
-                                    <th>Nome</th>
-                                    <th>Docs</th>
-                                    <th>Bib.</th>
-                                    <th>Dis.</th>
-                                    <th>Status</th>
-                                </tr>
-                            </thead>
-
-                            <tbody>
-                                {% for a in alunos %}
-                                    <tr class="linha""">
-                                        <td class="mat">{{ a.matricula }}</td>
-                                        <td><b>{{ a.nome }}</b></td>
-                                        <td class="c"><span class="docs s-{{ a.situacao }}">{{ a.docs }}/{{ docs_total }}</span></td>
-                                        <td class="c">{% if a.biblioteca %}<span class="ok">✓</span>{% else %}<span class="bad">✗</span>{% endif %}</td>
-                                        <td class="c">{% if a.disciplina %}<span class="ok">✓</span>{% else %}<span class="bad">✗</span>{% endif %}</td>
-                                        {% if a.situacao == 'completo' %}
-                                            <td class="c text-center"><span class="badge text-bg-success">{{ a.situacao|capfirst }}</span></td>
-                                        {% elif a.situacao == 'apto' %}
-                                            <td class="c text-center"><span class="badge text-bg-primary">{{ a.situacao|capfirst }}</span></td>
-                                        {% else %}
-                                            <td class="c text-center"><span class="badge text-bg-danger">{{ a.situacao|capfirst }}</span></td>
-                                        {% endif %}
-                                    </tr>
-                                {% empty %}
-                                    <tr>
-                                        <td class="text-center muted" colspan="6">
-                                            <i class="bi bi-ban"></i>
-
-                                            Nenhum Aluno nessa Turma
-                                        </td>
-                                    </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
-                {% endif %}
-            {% endfor %}
+                </div>
+            </div>
         {% endfor %}
     </div>
 </div>
