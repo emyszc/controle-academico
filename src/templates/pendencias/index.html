@@ -89,7 +89,7 @@
                 <div class="accordion-header">
                     <h2 class="accordion-button" data-bs-toggle="collapse" data-bs-target="#curso_{{ curso.codigo }}">
                         <div class="d-flex border w-100 border-success rounded p-2 gap-3 align-items-center ">
-                            <img src="{% static 'img/logos/cursos/'|add:curso.codigo|add:'.svg' %}" width="90" height="90"/>
+                            <img src="{% static 'img/logos/cursos/'|add:curso.codigo|lower|add:'.svg' %}" width="90" height="90" />
                             <div class="vr text-success" style="width: 2px;"></div>
                             <h3>{{ curso.nome }}</h3>
                         </div>
@@ -153,9 +153,7 @@
                                         
                                         <tbody>
                                             {% for a in alunos %}
-                                            <a href="{% url 'aluno'  a.matricula %}"> CLIQUE AQUI </a>
-                                                <tr class="linha">
-                                                    <td class="mat">{{ a.matricula }}</td>
+                                                    <tr class="linha" data-href="{% url 'aluno' a.matricula %}">                                                    <td class="mat">{{ a.matricula }}</td>
                                                     <td><b>{{ a.nome }}</b></td>
                                                     <td class="c"><span class="docs s-{{ a.situacao }}">{{ a.docs }}/{{ docs_total }}</span></td>
                                                     <td class="c">{% if a.biblioteca %}<span class="ok">✓</span>{% else %}<span class="bad">✗</span>{% endif %}</td>
@@ -194,4 +192,21 @@
         {% endfor %}
     </div>
 </div>
+<style>
+    tr[data-href]:hover {
+        cursor: pointer;
+    }
+</style>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        document.querySelectorAll("tr[data-href]").forEach((row) => {
+            row.addEventListener("click", (e) => {
+                if (e.target.closest("a, button, input")) return;
+
+                window.location.href = row.dataset.href;
+            });
+        });
+    });
+</script>
 {% endblock %}
