@@ -1,0 +1,107 @@
+{% extends 'compartilhado/pagina-basica.html' %}
+
+{% block conteudo_principal %}
+    {% include 'compartilhado/mensagens.html' %}
+
+    <form action="{% url 'informacoes_pessoais' %}" method="POST" class="d-flex flex-column gap-2">
+        {% csrf_token %}
+
+        <div class="row">
+            <div class="d-flex justify-content-center">
+                <div class="rounded-circle d-flex align-items-center justify-content-center text-bg-info overflow-hidden"
+                    style="width: 200px; height: 200px;"
+                >
+                    <div class="w-100 h-100">
+                        {% if form.instance.foto %}
+                            <img src="{{ form.instance.foto }}" id="foto_preview" class="w-100 h-100 object-fit-cover" alt="{{ form.instance.first_name }} {{ form.instance.last_name }}">
+                        {% else %}
+                            <img id="foto_preview" class="w-100 h-100 object-fit-cover">
+                                <span id="foto_avatar" class="fs-1 fw-medium w-100 h-100 text-center">
+                                    {{ form.instance.first_name|first|upper }}{{ form.instance.last_name|last|upper }}
+                                </span>
+                            </img>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row d-flex justify-content-center text-center w-100">
+            <input id="foto" type="file" name="foto" class="d-none" accept="image/*"/>
+
+            <label for="foto">
+                <span class="btn btn-outline-primary block">
+                    <i class="bi bi-image-fill"></i>
+
+                    Selecionar Foto
+                </span>
+            </label>
+        </div>
+
+        <div class="form-group row">
+            <div class="col">
+                <label for="first_name" class="form-label">Primeiro Nome</label>
+                <input id="first_name" type="text" name="first_name" class="form-control" placeholder="Primeiro Nome" value="{{ form.instance.first_name }}">
+            </div>
+
+            <div class="col">
+                <label for="last_name" class="form-label">Sobrenome</label>
+                <input id="last_name" type="text" name="last_name" class="form-control" placeholder="Primeiro Nome" value="{{ form.instance.last_name }}">
+            </div>
+        </div>
+
+        <div class="form-group row">
+            <div class="col">
+                <label for="cpf" class="form-label">CPF</label>
+                <input id="cpf" type="date" name="cpf" class="form-control" value="{{ form.instance.cpf }}">
+            </div>
+
+            <div class="col">
+                <label for="data_nascimento" class="form-label">Data de Nascimento</label>
+                <input id="data_nascimento" type="date" name="data_nascimento" class="form-control" value="{{ form.instance.data_nascimento|date:'c' }}">
+            </div>
+
+            <div class="col">
+                <label for="matricula" class="form-label">Matrícula</label>
+                <input id="matricula" type="text" name="matricula" placeholder="Matrícula" class="form-control" value="{{ form.instance.matricula }}">
+            </div>
+        </div>
+
+        <div class="form-group row">
+            <div class="col">
+                <label for="email" class="form-label">Email</label>
+                <input id="email" type="text" name="email" class="form-control" placeholder="Email institucional" value="{{ form.instance.email }}">
+            </div>
+
+            <div class="col">
+                <label for="username" class="form-label">Login</label>
+                <input id="username" type="text" name="username" class="form-control" placeholder="Login" value="{{ form.instance.username }}">
+            </div>
+        </div>
+
+        <div class="form-group mt-2">
+            <button type="submit" class="btn btn-success form-control">
+            <i class="bi bi-floppy2-fill"></i> Salvar
+            </button>
+        </div>
+    </form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  foto.addEventListener('change', () => {
+    const file = foto.files[0];
+
+    if (!file) {
+        foto_preview.style.display = 'none';
+        foto_avatar.style.display = 'none';
+
+        return;
+    }
+
+    foto_preview.src = URL.createObjectURL(file);
+    foto_preview.style.display = 'block';
+    foto_avatar.style.display = 'none';
+  });
+</script>
+{% endblock %}

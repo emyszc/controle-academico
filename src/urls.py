@@ -26,7 +26,8 @@ from src.views import \
     disciplina, \
     pendencias, \
     turmas, \
-    cursos
+    cursos, \
+    users
 
 urlpatterns = [
     path('', autenticacao.login, name='index'),
@@ -44,6 +45,7 @@ urlpatterns = [
     path('cursos/<str:codigo>/', cursos.curso, name='curso'),
     path('cadastro/', autenticacao.cadastro, name='cadastro'),
     path('sair/', autenticacao.sair, name='sair'),
+    path('informacoes-pessoais/', users.formulario, name='informacoes_pessoais'),
 ]
 
 urlpatterns += static.static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
