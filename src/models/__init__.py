@@ -5,3 +5,4 @@ from .curso_turma import CursoTurma
 from .aluno import Aluno
 from .documento import Documento
 from .tipo_documento import TipoDocumento
+from .user import User

@@ -2,7 +2,7 @@
 from django.core.management import base
 from django.contrib.auth import hashers, models
 
-from src.models import Curso, Turma, TipoDocumento
+from src.models import Curso, Turma, TipoDocumento, User
 
 
 CURSOS = [
@@ -38,7 +38,7 @@ class Command(base.BaseCommand):
             print(f'Criando usuário {dados_usuario["first_name"]} {dados_usuario["last_name"]} ({dados_usuario["username"]})...', end=' ')
             dados_usuario['password'] = hashers.make_password(dados_usuario['password'])
             username = dados_usuario.pop('username')
-            models.User.objects.get_or_create(dados_usuario, username=username)
+            User.objects.get_or_create(dados_usuario, username=username)
             print('CRIADO!')
         print('Usuários criados!')
 
