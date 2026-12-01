@@ -1,6 +1,6 @@
 
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="500" viewBox="0 0 500 500">
-  <rect width="500" height="500" fill="white"/>
+  <rect width="500" height="500" fill="transparent"/>
   <g fill="#008000" stroke="#ffffff" stroke-width="5" stroke-linejoin="miter">
     <polygon points="132,134 367,134 248,252"/>
     <polygon points="132,375 248,257 367,375"/>
