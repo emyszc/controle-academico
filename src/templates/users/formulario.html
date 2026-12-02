@@ -1,107 +1,336 @@
 {% extends 'compartilhado/pagina-basica.html' %}
 
 {% block conteudo_principal %}
-    {% include 'compartilhado/mensagens.html' %}
+{% include 'compartilhado/mensagens.html' %}
 
-    <form action="{% url 'informacoes_pessoais' %}" method="POST" class="d-flex flex-column gap-2">
-        {% csrf_token %}
+<div class="card">
+    <div class="card-header text-bg-success">
+        <h4><i class="bi bi-file-person-fill"></i> Informações Pessoais</h4>
+    </div>
 
-        <div class="row">
-            <div class="d-flex justify-content-center">
-                <div class="rounded-circle d-flex align-items-center justify-content-center text-bg-info overflow-hidden"
-                    style="width: 200px; height: 200px;"
-                >
-                    <div class="w-100 h-100">
-                        {% if form.instance.foto %}
-                            <img src="{{ form.instance.foto }}" id="foto_preview" class="w-100 h-100 object-fit-cover" alt="{{ form.instance.first_name }} {{ form.instance.last_name }}">
-                        {% else %}
-                            <img id="foto_preview" class="w-100 h-100 object-fit-cover">
+    <div class="card-body">
+        <form id="formulario" action="{% url 'informacoes_pessoais' %}" method="POST" class="d-flex flex-column gap-2"
+            enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div class="d-flex flex-column gap-2">
+                <div class="d-flex justify-content-center">
+                    <div class="d-flex justify-content-center">
+                        <div class="rounded-circle d-flex align-items-center justify-content-center text-bg-info overflow-hidden"
+                            style="width: 200px; height: 200px;">
+                            <div class="w-100 h-100">
+                                {% if form.instance.foto %}
+                                <img src="{{ form.instance.foto.url }}" id="foto_preview"
+                                    class="w-100 h-100 object-fit-cover"
+                                    alt="{{ form.instance.first_name }} {{ form.instance.last_name }}">
+                                {% else %}
+                                <img id="foto_preview" class="w-100 h-100 object-fit-cover">
                                 <span id="foto_avatar" class="fs-1 fw-medium w-100 h-100 text-center">
                                     {{ form.instance.first_name|first|upper }}{{ form.instance.last_name|last|upper }}
                                 </span>
-                            </img>
-                        {% endif %}
+                                </img>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+    
+                <div class="d-flex justify-content-center text-center w-100 controles-edicao">
+                    <input disabled id="foto" type="file" name="foto" class="d-none" accept="image/*" />
+    
+                    <label for="foto">
+                        <span class="btn btn-outline-primary block border border-primary">
+                            <i class="bi bi-image-fill"></i>
+    
+                            Selecionar Foto
+                        </span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group row">
+                <div class="col">
+                    <label for="first_name" class="form-label">Nome</label>
+
+                    <div class="input-group">
+                        <div class="input-group-text">
+                            <i class="bi bi-type"></i>
+                        </div>
+
+                        <input disabled id="first_name" type="text" name="first_name" class="form-control"
+                            placeholder="Primeiro Nome" value="{{ form.instance.first_name }}">
+                    </div>
+                </div>
+
+                <div class="col">
+                    <label for="last_name" class="form-label">Sobrenome</label>
+
+                    <div class="input-group">
+                        <div class="input-group-text">
+                            <i class="bi bi-type"></i>
+                        </div>
+
+                        <input disabled id="last_name" type="text" name="last_name" class="form-control" placeholder="Sobreome"
+                            value="{{ form.instance.last_name }}">
                     </div>
                 </div>
             </div>
-        </div>
 
-        <div class="row d-flex justify-content-center text-center w-100">
-            <input id="foto" type="file" name="foto" class="d-none" accept="image/*"/>
+            <div class="form-group row">
+                <div class="col">
+                    <label for="cpf" class="form-label">CPF</label>
 
-            <label for="foto">
-                <span class="btn btn-outline-primary block">
-                    <i class="bi bi-image-fill"></i>
+                    <div class="input-group">
+                        <div class="input-group-text">
+                            <i class="bi bi-file-earmark-person-fill"></i>
+                        </div>
 
-                    Selecionar Foto
-                </span>
-            </label>
-        </div>
+                        <input disabled required id="cpf" name="cpf" class="form-control" placeholder="Apenas números"
+                            pattern="\d{11}" value="{{ form.instance.cpf }}">
+                    </div>
+                </div>
 
-        <div class="form-group row">
-            <div class="col">
-                <label for="first_name" class="form-label">Primeiro Nome</label>
-                <input id="first_name" type="text" name="first_name" class="form-control" placeholder="Primeiro Nome" value="{{ form.instance.first_name }}">
+                <div class="col">
+                    <label for="data_nascimento" class="form-label">Data de Nascimento</label>
+
+                    <div class="input-group">
+                        <div class="input-group-text">
+                            <i class="bi bi-calendar3"></i>
+                        </div>
+
+                        <input disabled id="data_nascimento" type="date" name="data_nascimento" class="form-control"
+                            value="{{ form.instance.data_nascimento|date:'c' }}">
+                    </div>
+                </div>
+
+                <div class="col">
+                    <label for="matricula" class="form-label">Matrícula</label>
+
+                    <div class="input-group">
+                        <div class="input-group-text">
+                            <i class="bi bi-collection-fill"></i>
+                        </div>
+
+                        <input disabled id="matricula" type="text" name="matricula" placeholder="Matrícula" class="form-control"
+                            value="{{ form.instance.matricula }}">
+                    </div>
+                </div>
             </div>
 
-            <div class="col">
-                <label for="last_name" class="form-label">Sobrenome</label>
-                <input id="last_name" type="text" name="last_name" class="form-control" placeholder="Primeiro Nome" value="{{ form.instance.last_name }}">
-            </div>
-        </div>
+            <div class="form-group row">
+                <div class="col">
+                    <label for="email" class="form-label">Email</label>
 
-        <div class="form-group row">
-            <div class="col">
-                <label for="cpf" class="form-label">CPF</label>
-                <input id="cpf" type="date" name="cpf" class="form-control" value="{{ form.instance.cpf }}">
+                    <div class="input-group">
+                        <div class="input-group-text">
+                            <i class="bi bi-envelope-at-fill"></i>
+                        </div>
+
+                        <input disabled id="email" type="text" name="email" class="form-control"
+                            placeholder="Email institucional" value="{{ form.instance.email }}">
+                    </div>
+                </div>
+
+                <div class="col">
+                    <label for="username" class="form-label">Login</label>
+
+                    <div class="input-group">
+                        <div class="input-group-text">
+                            <i class="bi bi-person-fill"></i>
+                        </div>
+
+                        <input disabled id="username" type="text" name="username" class="form-control" placeholder="Login"
+                            value="{{ form.instance.username }}">
+                    </div>
+                </div>
             </div>
 
-            <div class="col">
-                <label for="data_nascimento" class="form-label">Data de Nascimento</label>
-                <input id="data_nascimento" type="date" name="data_nascimento" class="form-control" value="{{ form.instance.data_nascimento|date:'c' }}">
-            </div>
-
-            <div class="col">
-                <label for="matricula" class="form-label">Matrícula</label>
-                <input id="matricula" type="text" name="matricula" placeholder="Matrícula" class="form-control" value="{{ form.instance.matricula }}">
-            </div>
-        </div>
-
-        <div class="form-group row">
-            <div class="col">
-                <label for="email" class="form-label">Email</label>
-                <input id="email" type="text" name="email" class="form-control" placeholder="Email institucional" value="{{ form.instance.email }}">
-            </div>
-
-            <div class="col">
-                <label for="username" class="form-label">Login</label>
-                <input id="username" type="text" name="username" class="form-control" placeholder="Login" value="{{ form.instance.username }}">
-            </div>
-        </div>
-
-        <div class="form-group mt-2">
-            <button type="submit" class="btn btn-success form-control">
-            <i class="bi bi-floppy2-fill"></i> Salvar
+            <button type="button" class="btn btn-outline-info border border-info rounded my-4 controles-edicao" data-bs-toggle="modal"
+                data-bs-target="#modal_trocar_senha">
+                <i class="bi bi-lock-fill"></i> Alterar Senha
             </button>
+
+            <div class="form-group d-flex gap-2">
+                <button type="button"
+                    id="btnHabilitaEdicao"
+                    class="btn btn-outline-info form-control border border-info rounded"
+                    onclick="habilitarEdicao(this)"
+                >
+                    <i class="bi bi-pencil"></i> Editar
+                </button>
+
+                <button type="button"
+                    id="btnCancelaEdicao"
+                    class="btn btn-outline-secondary form-control border border-secondary rounded controles-edicao"
+                    onclick="cancelaEdicao(this)"
+                >
+                    <i class="bi bi-x-circle"></i> Cancelar Edição
+                </button>
+
+                <button type="submit" class="btn btn-outline-success border border-success rounded form-control controles-edicao">
+                    <i class="bi bi-floppy2-fill"></i> Salvar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="modal_trocar_senha" class="modal fade">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="d-flex justify-content-between modal-header text-bg-success">
+                <h4><i class="bi bi-unlock-fill"></i> Alterar Senha</h4>
+
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+                <form action="{% url 'alterar_senha' %}" method="POST">
+                    {% csrf_token %}
+
+                    <div class="d-flex flex-column gap-4">
+                        <div class="d-flex flex-column">
+                            <label for="password" class="form-label">Senha Atual</label>
+
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="bi bi-lock-fill"></i>
+                                </span>
+
+                                <input type="password" class="form-control" name="password" id="password"
+                                    aria-describedby="basic-addon3 basic-addon4">
+
+                                <div class="input-group-text">
+                                    <a href="#" type="button" onclick="mostrarSenha(this)">
+                                        <i class="bi bi-eye-fill icone-mostrar-exibir-senha"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-column">
+                            <label for="new_password" class="form-label">Nova Senha</label>
+
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="bi bi-lock-fill"></i>
+                                </span>
+
+                                <input type="password" class="form-control" name="new_password" id="new_password"
+                                    aria-describedby="basic-addon3 basic-addon4">
+
+                                <div class="input-group-text">
+                                    <a href="#" type="button" onclick="mostrarSenha(this)">
+                                        <i class="bi bi-eye-fill icone-mostrar-exibir-senha"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-column">
+                            <label for="new_password_confirmation" class="form-label">Confirme a Nova Senha</label>
+
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="bi bi-lock-fill"></i>
+                                </span>
+
+                                <input type="password" class="form-control" name="new_password_confirmation"
+                                    id="new_password_confirmation">
+
+                                <div class="input-group-text">
+                                    <a href="#" type="button" onclick="mostrarSenha(this)">
+                                        <i class="bi bi-eye-fill icone-mostrar-exibir-senha"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-column">
+                            <button type="submit"
+                                class="btn btn-outline-success form-control border border-success rounded">
+                                <i class="bi bi-floppy2-fill"></i> Salvar
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="modal-footer">
+                <div class="d-flex justify-content-end">
+                    <button data-bs-dismiss="modal" class="btn btn-outline-secondary border border-secondary rounded">
+                        <i class="bi bi-x-circle"></i> Cancelar
+                    </button>
+                </div>
+            </div>
         </div>
-    </form>
+    </div>
+</div>
 {% endblock %}
 
 {% block scripts %}
 <script>
-  foto.addEventListener('change', () => {
-    const file = foto.files[0];
+    foto.addEventListener('change', () => {
+        const file = foto.files[0];
 
-    if (!file) {
-        foto_preview.style.display = 'none';
+        if (!file) return;
+
+        foto_preview.src = URL.createObjectURL(file);
         foto_avatar.style.display = 'none';
+    });
 
-        return;
+    function mostrarSenha(element) {
+        const group = element.closest('.input-group')
+        const senha = group.querySelector('input')
+        const icone = group.querySelector('.icone-mostrar-exibir-senha')
+
+        if (senha.type === 'text') {
+            senha.type = 'password'
+            icone.classList = 'bi bi-eye-fill icone-mostrar-exibir-senha'
+        } else {
+            senha.type = 'text'
+            icone.classList = 'bi bi-eye-slash-fill icone-mostrar-exibir-senha'
+        }
     }
 
-    foto_preview.src = URL.createObjectURL(file);
-    foto_preview.style.display = 'block';
-    foto_avatar.style.display = 'none';
-  });
+    function habilitarEdicao(botao) {
+        const controles = document.querySelectorAll('.controles-edicao')
+        const inputs = document.querySelectorAll('#formulario input')
+
+        for ( const controle of controles ) {
+            controle.style = 'display: block !important;'
+        }
+
+        for ( const input of inputs ) {
+            input.disabled = false;
+        }
+
+        botao.style = 'display: none !important;'
+    }
+
+    function cancelaEdicao(botao) {
+        const botaoHabilitaEdicao = document.getElementById('btnHabilitaEdicao')
+        const controles = document.querySelectorAll('.controles-edicao')
+        const inputs = document.querySelectorAll('#formulario input')
+
+        for ( const controle of controles ) {
+            controle.style = 'display: none !important;'
+        }
+
+        for ( const input of inputs ) {
+            input.disabled = true;
+        }
+
+        botao.style = 'display: none !important;'
+        botaoHabilitaEdicao.style = 'display: block !important;'
+    }
 </script>
+{% endblock %}
+
+{% block estilos %}
+<style>
+    .controles-edicao {
+        display: none !important;
+    }
+</style>
 {% endblock %}

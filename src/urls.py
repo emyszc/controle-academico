@@ -46,6 +46,7 @@ urlpatterns = [
     path('cadastro/', autenticacao.cadastro, name='cadastro'),
     path('sair/', autenticacao.sair, name='sair'),
     path('informacoes-pessoais/', users.formulario, name='informacoes_pessoais'),
+    path('alterar-senha/', users.alterar_senha, name='alterar_senha'),
 ]
 
 urlpatterns += static.static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
