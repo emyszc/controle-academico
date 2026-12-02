@@ -27,7 +27,9 @@ TIPOS_DOCUMENTOS = [
 TURMAS = ['A', 'B', 'Única']
 
 USUARIOS: list[dict[str, str]] = [
-    { 'username': 'servidor.academico', 'password': 'ifpi@2025', 'first_name': 'Servidor', 'last_name': 'Acadêmico' },
+    { 'username': 'servidor.academico1', 'password': 'ifpi@2025', 'first_name': 'Servidor', 'last_name': 'Acadêmico' },
+    { 'username': 'servidor.academico2', 'password': 'ifpi@2025', 'first_name': 'Servidor', 'last_name': 'Acadêmico' },
+    { 'username': 'servidor.academico3', 'password': 'ifpi@2025', 'first_name': 'Servidor', 'last_name': 'Acadêmico' },
 ]
 
 
@@ -38,7 +40,7 @@ class Command(base.BaseCommand):
             print(f'Criando usuário {dados_usuario["first_name"]} {dados_usuario["last_name"]} ({dados_usuario["username"]})...', end=' ')
             dados_usuario['password'] = hashers.make_password(dados_usuario['password'])
             username = dados_usuario.pop('username')
-            User.objects.get_or_create(dados_usuario, username=username)
+            User.objects.update_or_create(dados_usuario, username=username)
             print('CRIADO!')
         print('Usuários criados!')
 
