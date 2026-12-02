@@ -87,7 +87,7 @@
         {% for curso in cursos %}
             <div class="accordion-item">
                 <div class="accordion-header">
-                    <h2 class="accordion-button" data-bs-toggle="collapse" data-bs-target="#curso_{{ curso.codigo }}">
+                    <h2 class="accordion-button pointer verde-bem-clarinho" data-bs-toggle="collapse" data-bs-target="#curso_{{ curso.codigo }}">
                         <div class="d-flex border w-100 border-success rounded p-2 gap-3 align-items-center ">
                             <img src="{% static 'img/logos/cursos/'|add:curso.codigo|lower|add:'.svg' %}" width="90" height="90" />
                             <div class="vr text-success" style="width: 2px;"></div>

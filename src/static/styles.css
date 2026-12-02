@@ -1,3 +1,7 @@
+:root {
+  --verde-bem-clarinho: #12FF74;
+}
+
 * {
   box-sizing: border-box
 }
@@ -28,6 +32,18 @@ button,
 input,
 select {
   font: inherit
+}
+
+.pointer {
+  cursor: pointer;
+
+  &:hover {
+    transform: scale(1.02);
+
+    &.verde-bem-clarinho {
+      background-color: rgba(from var(--verde-bem-clarinho) r g b / 10%);
+    }
+  }
 }
 
 .top {
