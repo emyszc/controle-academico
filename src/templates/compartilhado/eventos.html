@@ -1,0 +1,39 @@
+{% load filtros_customizados %}
+
+<div class="row d-flex flex-column">
+  <div class="d-flex justify-content-between align-items-center">
+    <h4 class="text-success mb-0"><i class="bi bi-list-columns"></i> Histórico de Ações Recentes</h4>
+
+    <a href="#" class="btn btn-outline-success border border-success"><i class="bi bi-box-arrow-up-right"></i> Visualizar Histórico Completo</a>
+  </div>
+
+  <ul id="lista-eventos" class="list-group">
+    {% for evento in eventos %}
+      <a href="#evento_{{ evento.id }}" data-bs-toggle="collapse" role="button">
+        <li class="list-group-item pointer verde-bem-clarinho">
+          {{ evento.message }}
+        </li>
+      </a>
+
+      <div id="evento_{{ evento.id }}" class="collapse px-5" data-bs-parent="#lista-eventos">
+        <dl>
+          <dt>Ação</dt>
+          <dd>{{ evento.type }}</dd>
+          <dt>Usuário</dt>
+          <dd>{{ evento.targets_map.user.name }}</dd>
+          <dt>Quando</dt>
+          <dd>{{ evento.timestamp|date:'d/m/Y, à\s H:i' }}</dd>
+
+          {% if evento.data %}
+            <dt>Dados</dt>
+            <dd><pre class="json-data px-2">{{ evento.data|jsonify }}</pre></dd>
+          {% endif %}
+        </dl>
+      </div>
+    {% empty %}
+      <li class="list-group-item text-muted text-center">
+        <i class="bi bi-ban"></i> Nenhum Evento Registrado
+      </li>
+    {% endfor %}
+  </ul>
+</div>

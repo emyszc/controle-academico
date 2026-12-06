@@ -1,16 +1,23 @@
+
+import papertrail
+
 from django.http import HttpResponseNotFound
 from django.shortcuts import render, redirect
 from django.contrib import messages
 from src.models import Aluno, Curso, Turma
 from src.forms import CursoTurmaForm
+from src.views import render_form_errors
 
 
-def contexto_basico_curso(codigo_curso):
+def contexto_basico_curso(codigo_curso=None, curso=None):
     contexto = {
         'anos': [1, 2, 3]
     }
 
-    if curso := Curso.objects.filter(codigo=codigo_curso).first():
+    if not curso:
+        curso = Curso.objects.filter(codigo=codigo_curso).first()
+
+    if curso:
         contexto['curso'] = curso
         contexto['cursos_turmas_por_ano'] = {}
         contexto['turmas_totais'] = 0
@@ -44,16 +51,27 @@ def cursos(request):
         if form.is_valid():
             messages.success(request, 'Cadastro realizado com sucesso!')
             form.save()
+
+            papertrail.log(
+                'turma-criada',
+                f'Turma {form.instance.turma.nome} do {ano}º ano do Curso {form.instance.curso.nome} criada!',
+                targets={ 'user': request.user, 'curso_turma': form.instance },
+            )
         else:
-            for errors in form.errors.values():
-                for error in errors:
-                    messages.error(request, error)
+            render_form_errors(request, form)
+
     contexto = {
         'anos': [1, 2, 3],
         'cursos': Curso.objects.all(),
         'turmas': Turma.objects.all(),
         'quantidade_turmas_por_curso': {},
         'quantidade_alunos_por_curso': {},
+        'eventos': papertrail.filter(
+            type__in=[
+                'aluno-criado', 'aluno-editado', 'aluno-deletado',
+                'turma-criada', 'documento-alterado', 'documento-anexado',
+            ]
+        ).order_by('-timestamp')[:10],
     }
 
     for curso in contexto['cursos']:

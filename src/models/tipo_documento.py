@@ -2,6 +2,6 @@
 from django.db import models
 
 class TipoDocumento(models.Model):
-    nome = models.CharField()
-    obrigatorio = models.BooleanField()
-    arquivo_obrigatorio = models.BooleanField()
+    nome = models.CharField(verbose_name='Nome')
+    obrigatorio = models.BooleanField(verbose_name='Obrigatório')
+    arquivo_obrigatorio = models.BooleanField(verbose_name='Arquivo Obrigatório')

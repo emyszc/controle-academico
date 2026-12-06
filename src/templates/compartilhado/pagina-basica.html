@@ -21,33 +21,56 @@
 <body>
     {% include 'compartilhado/cabecalho.html' %}
 
-    <main class="page container mb-5 pb-5" style="background-color: rgba(255, 255, 255, 0.9)">
-        <div class="mt-5">
-            {% if request.resolver_match.url_name != 'pendencias' %}
+    <main class="page container mb-5 pt-2 pb-5" style="background-color: rgba(255, 255, 255, 0.9)">
+      <div class="d-flex flex-column">
+        <div class="d-flex flex-row-reverse justify-content-between">
+          {% if request.resolver_match.url_name != 'pendencias' %}
             <div class="d-flex justify-content-end mb-3">
-                <button  type="button" class="btn btn-outline-secondary btn-sm" onclick="voltarPagina()"
-                    title="Voltar à página anterior">
-                    <i class="bi bi-arrow-left-circle-fill"></i>
-                    Voltar
-                </button>
+              <button
+                type="button"
+                class="btn btn-outline-secondary btn-sm"
+                onclick="voltarPagina()"
+                title="Voltar à página anterior"
+              >
+                <i class="bi bi-arrow-left-circle-fill"></i>
+                Voltar
+              </button>
             </div>
-            
+
             <script>
-                function voltarPagina() {
-                    if (
-                        document.referrer &&
-                        new URL(document.referrer).origin === window.location.origin
-                    ) {
-                        history.back();
-                    } else {
-                        window.location.href = "{% url 'pendencias' %}";
-                    }
+              function voltarPagina() {
+                if (
+                  document.referrer &&
+                  new URL(document.referrer).origin === window.location.origin
+                ) {
+                  history.back();
+                } else {
+                  window.location.href = "{% url 'pendencias' %}";
                 }
+              }
             </script>
-            {% endif %}
-            {% block conteudo_principal %}
-            {% endblock %}
+          {% endif %}
+
+          {% if links %}
+            <nav class="d-flex gap-2" style="--bs-breadcrumb-divider: '>';">
+              Você está aqui:
+
+              <ol class="breadcrumb">
+                {% for link in links %}
+                  {% if link.url %}
+                    <li class="breadcrumb-item"><a href="{{ link.url }}">{{ link.label }}</a></li>
+                  {% else %}
+                    <li class="breadcrumb-item">{{ link.label }}</li>
+                  {% endif %}
+                {% endfor %}
+              </ol>
+            </nav>
+          {% endif %}
         </div>
+
+        {% block conteudo_principal %}
+        {% endblock %}
+      </div>
     </main>
 
     {% include 'compartilhado/rodape.html' %}
@@ -55,7 +78,8 @@
         integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
         crossorigin="anonymous"></script>
 
-    <script src="{% static 'scripts/alert.js' %}"></script>
+    <script defer src="{% static 'scripts/alert.js' %}"></script>
+    <script defer src="{% static 'scripts/form-submit.js' %}"></script>
 
     {% block scripts %}
     {% endblock %}

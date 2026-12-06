@@ -1,4 +1,5 @@
 
+import json
 from django import template
 
 
@@ -20,3 +21,7 @@ def na_posicao_v2(valores, *chaves):
     chave = '_'.join(map(str, chaves))
 
     return valores.get(chave)
+
+@register.filter
+def jsonify(value):
+    return json.dumps(value)

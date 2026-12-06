@@ -67,7 +67,7 @@
               <div class="accordion-body p-2">
                 {% if curso_turma.alunos %}
                   <div class="table-responsive">
-                    <table class="table turma-table">
+                    <table class="table turma-table align-middle">
                       <thead>
                         <tr>
                           <th class="text-center">Foto</th>
@@ -81,7 +81,7 @@
                       <tbody>
                         {% for aluno in curso_turma.alunos %}
                           <tr>
-                            <td class="text-center">
+                            <td class="text-center d-flex justify-content-center align-items-center">
                               <div class="rounded-circle d-flex align-items-center justify-content-center text-bg-info overflow-hidden"
                                 style="width: 50px; height: 50px;"
                               >
@@ -104,14 +104,18 @@
                             </td>
 
                             <td class="text-center">
-                              {% if aluno.ativo %}
-                                <span class="badge rounded-pill text-bg-success">
-                                  Regular
-                                </span>
+                              {% if aluno.situacao == 'R' %}
+                                <span class="badge rounded-pill text-bg-success">Regular</span>
+                              {% elif aluno.situacao == 'E' %}
+                                <span class="badge rounded-pill text-bg-warning">Evadido</span>
+                              {% elif aluno.situacao == 'C' %}
+                                <span class="badge rounded-pill text-bg-danger">Cancelado</span>
+                              {% elif aluno.situacao == 'T' %}
+                                <span class="badge rounded-pill text-bg-info">Transferido</span>
+                              {% elif aluno.situacao == 'F' %}
+                                <span class="badge rounded-pill text-bg-primary">Formado</span>
                               {% else %}
-                                <span class="badge rounded-pill text-bg-secondary">
-                                  Inativo
-                                </span>
+                                <span class="badge rounded-pill text-bg-secondary">Inativo</span>
                               {% endif %}
                             </td>
 
@@ -130,15 +134,15 @@
                                       <div class="modal-body">
                                         <div class="d-flex flex-column">
                                           <h5>Tem certeza que deseja excluir o(a) aluno(a)<br>{{aluno.nome}}?</h5>
-                                          <form method="POST" action="{% url 'deletar_aluno' aluno.matricula %}" class="d-flex justify-content-end w-100">
+                                          <form method="POST" action="{% url 'deletar_aluno' aluno.matricula %}" class="d-flex justify-content-end w-100 gap-2">
                                             {% csrf_token %}
 
-                                            <button type="submit" class="btn btn-outline-success">
+                                            <button type="submit" class="btn btn-outline-success border border-success">
                                               <i class="bi bi-check-circle-fill"></i>
                                               SIM, quero excluir
                                             </button>
 
-                                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                                            <button type="button" class="btn btn-outline-secondary border border-secondary" data-bs-dismiss="modal">
                                               <i class="bi bi-x-circle-fill"></i>
                                               NÃO
                                             </button>
@@ -151,7 +155,7 @@
 
                                 <a
                                   href="{% url 'aluno' aluno.matricula %}"
-                                  class="btn btn-outline-secondary btn-sm"
+                                  class="btn btn-outline-secondary btn-sm border border-secondary"
                                 >
                                   <i class="bi bi-eye"></i>
                                   Visualizar
@@ -159,7 +163,7 @@
 
                                 <a
                                   href="#"
-                                  class="btn btn-outline-danger btn-sm"
+                                  class="btn btn-outline-danger btn-sm border border-danger"
                                   data-bs-toggle="modal"
                                   data-bs-target="#confirmar_remocao_aluno_{{ aluno.matricula }}"
                                 >
@@ -190,8 +194,10 @@
   <div id="modal-cadastrar-aluno" class="modal fade" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">
       <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">Cadastrar Aluno</h5>
+        <div class="modal-header text-bg-success">
+          <h5 class="modal-title">
+            <i class="bi bi-person-fill"></i> Cadastrar Aluno
+          </h5>
           <button type="button" data-bs-dismiss="modal" aria-label="Close" class="btn-close"></button>
         </div>
 
@@ -242,6 +248,33 @@
               </select>
             </div>
 
+            <div class="form-group">
+              <label for="" class="form-label">Forma de Matrícula</label>
+
+              <div class="d-flex justify-content-around align-items-center">
+                <div class="d-flex gap-2 align-items-center">
+                  <label for="matriculado_presencialmente" name="matriculado_presencialmente" class="form-label pointer my-0">
+                    Presencial
+                  </label>
+
+                  <input id="matriculado_presencialmente" {% if form.instance.matriculado_presencialmente %}checked{% endif %} type="radio" name="matriculado_presencialmente" class="form-check-input my-0" value="1">
+                </div>
+
+                <div class="d-flex gap-2 align-items-center">
+                  <label for="matriculado_online" name="matriculado_presencialmente" class="form-label mb-0 pointer my-0">
+                    Online
+                  </label>
+
+                  <input id="matriculado_online" {% if not form.instance.matriculado_presencialmente %}checked{% endif %} type="radio" name="matriculado_presencialmente" class="form-check-input my-0" value="">
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="ano_ingresso" class="form-label">Ano de Ingresso</label>
+              <input min="1" type="number" placeholder="Ano de Ingresso do Aluno" type="ano_ingresso" name="ano_ingresso" class="form-control" value="{{ form.instance.ano_ingresso }}">
+            </div>
+
             <div class="form-group mt-2">
               <button type="submit" class="btn btn-success form-control">
                 <i class="bi bi-floppy2-fill"></i> Salvar
@@ -251,7 +284,7 @@
         </div>
 
         <div class="modal-footer">
-          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal"><i class="bi bi-x-circle"></i> Cancelar</button>
+          <button type="button" class="btn btn-outline-secondary border border-secondary" data-bs-dismiss="modal"><i class="bi bi-x-circle"></i> Cancelar</button>
         </div>
       </div>
     </div>

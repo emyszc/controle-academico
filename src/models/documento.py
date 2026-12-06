@@ -8,11 +8,11 @@ def caminho_documento_aluno(documento, nome_arquivo):
 
 
 class Documento(models.Model):
-    aluno = models.ForeignKey('Aluno', models.CASCADE)
-    tipo = models.ForeignKey('TipoDocumento', models.PROTECT)
-    informacao = models.CharField(blank=True, null=True)
-    arquivo = models.FileField(upload_to=caminho_documento_aluno, blank=True, null=True)
-    criado_em = models.DateTimeField(auto_now_add=True)
-    modificado_em = models.DateTimeField(auto_now=True)
-    criado_por = models.ForeignKey(settings.AUTH_USER_MODEL, models.SET_NULL, null=True, blank=True, related_name='%(class)s_criados')
-    modificado_por = models.ForeignKey(settings.AUTH_USER_MODEL, models.SET_NULL, null=True, blank=True, related_name='%(class)s_modificados')
+    aluno = models.ForeignKey('Aluno', models.CASCADE, verbose_name='Aluno')
+    tipo = models.ForeignKey('TipoDocumento', models.PROTECT, verbose_name='Tipo')
+    informacao = models.CharField(blank=True, null=True, verbose_name='Informação')
+    arquivo = models.FileField(upload_to=caminho_documento_aluno, blank=True, null=True, verbose_name='Arquivo')
+    criado_em = models.DateTimeField(auto_now_add=True, verbose_name='Criado Em')
+    modificado_em = models.DateTimeField(auto_now=True, verbose_name='Modificado Em')
+    criado_por = models.ForeignKey(settings.AUTH_USER_MODEL, models.SET_NULL, null=True, blank=True, related_name='%(class)s_criados', verbose_name='Criado Por')
+    modificado_por = models.ForeignKey(settings.AUTH_USER_MODEL, models.SET_NULL, null=True, blank=True, related_name='%(class)s_modificados', verbose_name='Modificado Por')

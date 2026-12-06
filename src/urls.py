@@ -36,6 +36,7 @@ urlpatterns = [
     path('alunos/<str:matricula>/', alunos.aluno, name='aluno'),
     path('alunos/<str:matricula>/enviar_documento/', alunos.enviar_documento, name='enviar_documento'),
     path('alunos/<str:matricula>/deletar/', alunos.deletar, name='deletar_aluno'),
+    path('alunos/<str:matricula>/dados_academicos/', alunos.atualizar_dados_academicos, name='atualizar_dados_academicos'),
     path('login/', autenticacao.login, name='login'),
     path('biblioteca/', biblioteca.index, name='biblioteca'),
     path('disciplina/', disciplina.index, name='disciplina'),

@@ -115,11 +115,13 @@
         </div>
     </div>
 
+    {% include 'compartilhado/eventos.html' %}
+
     <div class="modal fade" id="modal-cadastrar-turma" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Cadastrar Turma</h5>
+                <div class="modal-header text-bg-success">
+                    <h5 class="modal-title"><i class="bi bi-mortarboard-fill"></i> Cadastrar Turma</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
 
@@ -161,16 +163,25 @@
                         </div>
 
                         <div class="form-group mt-2">
-                            <button class="btn btn-success form-control"><i class="bi bi-floppy2-fill"></i> Salvar</button>
+                            <button type="submit" class="btn btn-success form-control"><i class="bi bi-floppy2-fill"></i> Salvar</button>
                         </div>
                     </form>
                 </div>
 
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal"><i class="bi bi-x-circle"></i> Cancelar</button>
+                    <button type="button" class="btn btn-outline-secondary border border-secondary" data-bs-dismiss="modal"><i class="bi bi-x-circle"></i> Cancelar</button>
                 </div>
             </div>
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block scripts %}
+  <script>
+    for (const element of document.querySelectorAll('.json-data')) {
+      const jsonData = JSON.parse(element.innerHTML)
+      element.innerHTML = JSON.stringify(jsonData, null, 4)
+    }
+  </script>
 {% endblock %}

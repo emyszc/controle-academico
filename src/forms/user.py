@@ -14,9 +14,9 @@ class UserForm(forms.ModelForm):
 
 
 class UserPasswordForm(forms.ModelForm):
-    password = forms.CharField()
-    new_password = forms.CharField(required=False)
-    new_password_confirmation = forms.CharField(required=False)
+    password = forms.CharField(label='Senha')
+    new_password = forms.CharField(required=False, label='Nova Senha')
+    new_password_confirmation = forms.CharField(required=False, label='Confirmação da Nova Senha')
 
     class Meta:
         model = User

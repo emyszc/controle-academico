@@ -1,8 +1,12 @@
+
+import papertrail
+
 from django.contrib import messages
 from django.shortcuts import render, redirect
 from django.http import HttpRequest, HttpResponseNotAllowed
 
 from src.forms import UserForm, UserPasswordForm
+from src.views import render_form_errors
 
 
 def formulario(request: HttpRequest):
@@ -20,13 +24,17 @@ def formulario(request: HttpRequest):
         if form.is_valid():
             form.save()
 
+            papertrail.log(
+                'usuario-alterado',
+                f'Dados do Usuário alterado!',
+                targets={ 'user': request.user },
+                data=form.cleaned_data,
+            )
+
             messages.success(request, 'Informações alteradas com sucesso!')
             return render(request, 'users/formulario.html', { 'form': form })
         else:
-            if form.errors:
-                for campo, erros in form.errors.items():
-                    for erro in erros:
-                        messages.error(request, f'[{campo}] {erro}')
+            render_form_errors(request, form)
 
         return render(request, 'users/formulario.html', { 'form': form })
 
@@ -43,11 +51,15 @@ def alterar_senha(request):
         if form.is_valid():
             form.save()
             messages.success(request, 'Senha Alterada com Sucesso')
+
+            papertrail.log(
+                'senha-alterada',
+                f'Senha do Usuário alterada!',
+                targets={ 'user': request.user },
+                data=form.cleaned_data,
+            )
         else:
-            if form.errors:
-                for campo, erros in form.errors.items():
-                    for erro in erros:
-                        messages.error(request, f'[{campo}] {erro}')
+            render_form_errors(request, form)
 
         return redirect('/informacoes-pessoais/')
 

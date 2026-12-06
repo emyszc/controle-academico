@@ -1,5 +1,8 @@
 {% extends 'compartilhado/pagina-basica.html' %}
 
+{% load static %}
+{% load filtros_customizados %}
+
 {% block conteudo_principal %}
   <div class="d-flex flex-column gap-5">
     {% include 'compartilhado/mensagens.html' %}
@@ -65,9 +68,19 @@
 
     <div class="card">
       <div class="card-header text-bg-success">
-        <i class="bi bi-mortarboard-fill"></i>
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <i class="bi bi-mortarboard-fill"></i>
 
-        Informações Acadêmicas
+            Informações Acadêmicas
+          </div>
+
+          <span class="btn btn-outline-warning d-flex gap-1 border border-warning" data-bs-toggle="modal" data-bs-target="#modalEditarInformacoesAcademicasAluno">
+            <i class="bi bi-pencil-square"></i>
+
+            Editar Informações Acadêmicas
+          </span>
+        </div>
       </div>
 
       <div class="card-body">
@@ -85,8 +98,16 @@
           <div class="d-flex flex-column">
             <span class="fs-3">Situação</span>
 
-            {% if aluno.ativo %}
+            {% if aluno.situacao == 'R' %}
               <div class="badge rounded-pill text-bg-success">Regular</div>
+            {% elif aluno.situacao == 'E' %}
+              <div class="badge rounded-pill text-bg-warning">Evadido</div>
+            {% elif aluno.situacao == 'C' %}
+              <div class="badge rounded-pill text-bg-danger">Cancelado</div>
+            {% elif aluno.situacao == 'T' %}
+              <div class="badge rounded-pill text-bg-info">Transferido</div>
+            {% elif aluno.situacao == 'F' %}
+              <div class="badge rounded-pill text-bg-primary">Formado</div>
             {% else %}
               <div class="badge rounded-pill text-bg-secondary">Inativo</div>
             {% endif %}
@@ -99,75 +120,77 @@
       <div class="card-header text-bg-success">
         <i class="bi bi-file-richtext-fill"></i>
 
-          Documentos
-        </div>
+        Documentos
       </div>
 
-      <div class="card-body d-flex justify-content-center">
-        <table class="table table-striped table-hover table-responsive align-middle">
-          <tbody>
-            {% for documento in documentos %}
-              <tr class="w-25">
-                <td>
-                  {{ documento.instance.tipo.nome }}
-                </td>
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-striped table-hover align-middle">
+            <tbody>
+              {% for documento in documentos %}
+                <tr class="w-25">
+                  <td>
+                    {{ documento.instance.tipo.nome }}
+                  </td>
 
-                <td class="text-center" style="width: 10%">
-                  {% if documento.instance.pk %}
-                    <div class="badge rounded-pill text-bg-success">Enviado</div>
-                  {% else %}
-                    <div class="badge rounded-pill text-bg-warning">Pendente</div>
-                  {% endif %}
-                </td>
+                  <td class="text-center" style="width: 10%">
+                    {% if documento.instance.pk %}
+                      <div class="badge rounded-pill text-bg-success">Enviado</div>
+                    {% else %}
+                      <div class="badge rounded-pill text-bg-warning">Pendente</div>
+                    {% endif %}
+                  </td>
 
-                <td>
-                  <form action="{% url 'enviar_documento' aluno.matricula %}" method="POST" enctype="multipart/form-data">
-                    {% csrf_token %}
+                  <td class="text-center">
+                    <form action="{% url 'enviar_documento' aluno.matricula %}" method="POST" enctype="multipart/form-data">
+                      {% csrf_token %}
 
-                    <input type="hidden" name="tipo" value="{{ documento.instance.tipo.pk }}"/>
+                      <input type="hidden" name="tipo" value="{{ documento.instance.tipo.pk }}"/>
 
-                    <div class="d-flex gap-2">
-                      <input
-                        name="informacao"
-                        type="text"
-                        placeholder="Número ou qualquer informação/observação..."
-                        class="form-control w-50"
-                        value="{% if documento.instance.informacao %}{{ documento.instance.informacao }}{% endif %}"
-                      />
+                      <div class="d-flex gap-2">
+                        <input
+                          name="informacao"
+                          type="text"
+                          placeholder="Número ou qualquer informação/observação..."
+                          class="form-control w-50"
+                          value="{% if documento.instance.informacao %}{{ documento.instance.informacao }}{% endif %}"
+                        />
 
-                      <input
-                        id="arquivo-{{documento.instance.tipo.pk}}"
-                        type="file"
-                        class="d-none"
-                        name="arquivo"
-                      />
+                        <input
+                          id="arquivo-{{documento.instance.tipo.pk}}"
+                          type="file"
+                          class="d-none"
+                          name="arquivo"
+                        />
 
-                      <label for="arquivo-{{documento.instance.tipo.pk}}">
-                        <span class="btn btn-outline-info">
-                          <i class="bi bi-cloud-arrow-up-fill"></i>
+                        <label for="arquivo-{{documento.instance.tipo.pk}}">
+                          <span class="btn btn-outline-info border border-info">
+                            <i class="bi bi-cloud-arrow-up-fill"></i>
 
-                          Anexar Arquivo
-                        </span>
-                      </label>
+                            Anexar Arquivo
+                          </span>
+                        </label>
 
-                      <button type="submit" class="btn btn-outline-success">
-                        <i class="bi bi-floppy2"></i>
+                        <button type="submit" class="btn btn-outline-success border border-success">
+                          <i class="bi bi-floppy2"></i>
 
-                        Salvar
-                      </button>
-                    </div>
-                  </form>
-                </td>
-              </tr>
-            {% empty %}
-              <h4 class="muted text-center">
-                <i class="bi bi-ban"></i>
-
-                Nenhum documento encontrado
-              </h4>
-            {% endfor %}
-          </tbody>
-        </table>
+                          Salvar
+                        </button>
+                      </div>
+                    </form>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="3" class="text-center text-muted py-3">
+                    <i class="bi bi-ban"></i>
+                    Nenhum documento encontrado
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>
@@ -175,7 +198,7 @@
   <div class="modal" tabindex="-1" id="modalEditarAluno">
     <div class="modal-dialog">
       <div class="modal-content">
-        <div class="modal-header">
+        <div class="modal-header text-bg-success">
           <div class="modal-title d-flex justify-content-between align-items-center w-100">
             <div class="d-flex gap-1">
               <i class="bi bi-file-person"></i>
@@ -211,7 +234,34 @@
               <input type="email" name="email" class="form-control" value="{{ dados_basicos_form.instance.email }}">
             </div>
 
-            <button class="btn btn-success mt-3">
+            <div class="form-group">
+              <label for="" class="form-label">Forma de Matrícula</label>
+
+              <div class="d-flex justify-content-around align-items-center">
+                <div class="d-flex gap-2 align-items-center">
+                  <label for="matriculado_presencialmente" name="matriculado_presencialmente" class="form-label pointer my-0">
+                    Presencial
+                  </label>
+
+                  <input id="matriculado_presencialmente" {% if dados_basicos_form.instance.matriculado_presencialmente %}checked{% endif %} type="radio" name="matriculado_presencialmente" class="form-check-input my-0" value="1">
+                </div>
+
+                <div class="d-flex gap-2 align-items-center">
+                  <label for="matriculado_online" name="matriculado_presencialmente" class="form-label mb-0 pointer my-0">
+                    Online
+                  </label>
+
+                  <input id="matriculado_online" {% if not dados_basicos_form.instance.matriculado_presencialmente %}checked{% endif %} type="radio" name="matriculado_presencialmente" class="form-check-input my-0" value="">
+                </div>
+              </div>
+            </div>
+
+            <div class="d-flex flex-column gap-1">
+              <label for="ano_ingresso" class="form-label">Ano de Ingresso</label>
+              <input min="1" type="number" placeholder="Ano de Ingresso do Aluno" type="ano_ingresso" name="ano_ingresso" class="form-control" value="{{ dados_basicos_form.instance.ano_ingresso }}">
+            </div>
+
+            <button type="submit" class="btn btn-success mt-3">
               <i class="bi bi-floppy2-fill"></i>
 
               Salvar
@@ -220,9 +270,92 @@
         </div>
 
         <div class="modal-footer">
-          <button type="button" data-bs-dismiss="modal" class="btn btn-outline-secondary border border-secondary">Cancelar</button>
+          <button type="button" data-bs-dismiss="modal" class="btn btn-outline-secondary border border-secondary"><i class="bi bi-x-circle"></i> Cancelar</button>
         </div>
       </div>
     </div>
   </div>
+
+  <div class="modal" tabindex="-1" id="modalEditarInformacoesAcademicasAluno">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header text-bg-success">
+          <div class="modal-title d-flex justify-content-between align-items-center w-100">
+            <div class="d-flex gap-1">
+              <i class="bi bi-mortarboard-fill"></i>
+
+              Editar Informações Acadêmicas
+            </div>
+
+            <button type="button" data-bs-dismiss="modal" class="btn-close"></button>
+          </div>
+        </div>
+
+        <div class="modal-body">
+          <form method="POST" action="{% url 'atualizar_dados_academicos' aluno.matricula %}" class="d-flex flex-column gap-2">
+            {% csrf_token %}
+
+            <div class="d-flex flex-column gap-1">
+              <label for="curso" class="form-label">Curso</label>
+
+              <select name="curso" id="curso" class="form-select" onchange="alteraOpcoesTurmas(this)">
+                <option selected disabled>Selecione um Curso</option>
+                {% for curso in cursos %}
+                  <option value="{{ curso.pk }}" {% if curso == dados_academicos_form.instance.curso_turma.curso %}selected{% endif %}>{{ curso.nome }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="d-flex flex-column gap-1">
+              <label for="curso_turma" class="form-label">Turma</label>
+
+              <select name="curso_turma" id="curso_turma" class="form-select">
+                <option selected disabled>Selecione uma Turma</option>
+              </select>
+            </div>
+
+            <div class="d-flex flex-column gap-1">
+              <label for="situacao" class="form-label">Situação</label>
+
+              <select name="situacao" id="situacao" class="form-select">
+                <option selected disabled>Selecione uma Situação</option>
+                {% for situacao in situacoes %}
+                  <option value="{{ situacao|first }}" {% if situacao|first == dados_academicos_form.instance.situacao %}selected{% endif %}>{{ situacao }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <button type="submit" class="btn btn-success mt-3">
+              <i class="bi bi-floppy2-fill"></i>
+
+              Salvar
+            </button>
+          </form>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" data-bs-dismiss="modal" class="btn btn-outline-secondary border border-secondary"><i class="bi bi-x-circle"></i> Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% for dados_curso in dados_cursos %}
+    <template id="opcoes_turmas_{{ dados_curso.curso.pk }}">
+      <option selected disabled>Selecione uma Turma</option>
+      {% for ano in anos %}
+        <optgroup label="{{ ano }}º Ano">
+          {% for curso_turma in dados_curso.cursos_turmas_por_ano|na_posicao:ano %}
+            <option value="{{ curso_turma.pk }}" {% if curso_turma == dados_academicos_form.instance.curso_turma %}selected{% endif %}>{{ ano }}º ano - Turma {{ curso_turma.turma.nome }}</option>
+          {% empty %}
+            <option disabled>Nenhuma Turma nesse Ano</option>
+          {% endfor %}
+        </optgroup>
+      {% endfor %}
+    </template>
+  {% endfor %}
+{% endblock %}
+
+{% block scripts %}
+  <script defer src="{% static 'scripts/aluno.js' %}"></script>
 {% endblock %}

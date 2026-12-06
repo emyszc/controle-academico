@@ -3,22 +3,33 @@ from django.db import models
 from .tipo_documento import TipoDocumento
 
 
+class SituacaoAluno(models.TextChoices):
+    REGULAR = 'R', 'Regular'
+    EVADIDO = 'E', 'Evadido'
+    CANCELADO = 'C', 'Cancelado'
+    TRANSFERIDO = 'T', 'Transferido'
+    FORMADO = 'F', 'Formado'
+
+
 class Aluno(models.Model):
-    nome = models.CharField(max_length=150, verbose_name="Nome Completo")
-    email = models.EmailField(unique=True, verbose_name="E-mail")
-    matricula = models.CharField(max_length=20, unique=True, verbose_name="Matrícula")
-    data_nascimento = models.DateField(verbose_name="Data de Nascimento")
-    ativo = models.BooleanField(default=True, verbose_name="Matrícula Ativa")
-    criado_em = models.DateTimeField(auto_now_add=True)
-    curso_turma = models.ForeignKey('CursoTurma', models.PROTECT, null=True, blank=True)
+    nome = models.CharField(max_length=150, verbose_name='Nome Completo')
+    email = models.EmailField(unique=True, verbose_name='E-mail')
+    matricula = models.CharField(max_length=20, unique=True, verbose_name='Matrícula')
+    data_nascimento = models.DateField(verbose_name='Data de Nascimento')
+    ativo = models.BooleanField(default=True, verbose_name='Matrícula Ativa')
+    criado_em = models.DateTimeField(auto_now_add=True, verbose_name='Criado Em')
+    curso_turma = models.ForeignKey('CursoTurma', models.PROTECT, null=True, blank=True, verbose_name='Curso/Turma')
+    situacao = models.CharField(max_length=1, choices=SituacaoAluno, default=SituacaoAluno.REGULAR, verbose_name='Situção')
+    matriculado_presencialmente = models.BooleanField(default=False)
+    ano_ingresso = models.IntegerField(verbose_name='Ano de Ingresso')
 
     class Meta:
-        verbose_name = "Aluno"
-        verbose_name_plural = "Alunos"
+        verbose_name = 'Aluno'
+        verbose_name_plural = 'Alunos'
         ordering = ['nome']
 
     def __str__(self):
-        return f"{self.nome} ({self.matricula})"
+        return f'{self.nome} ({self.matricula})'
    
     def foto_3x4(self):
         if foto := self.documento_set.filter(tipo__nome='Foto 3x4').first():

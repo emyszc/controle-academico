@@ -1,5 +1,4 @@
 from django.shortcuts import render, redirect
-from django.contrib import messages
 
 from src.models import Aluno, Curso, TipoDocumento, Turma
 
@@ -43,7 +42,7 @@ def index(request):
 
     alunos = [
         aluno.serializado(docs_total, docs_obrigatorios_total)
-        for aluno in Aluno.objects.filter(**filtros)
+        for aluno in Aluno.objects.filter(**filtros).exclude(curso_turma=None)
     ]
     
     if situacao := request.GET.get('situacao', ''):

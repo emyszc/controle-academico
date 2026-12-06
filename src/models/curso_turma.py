@@ -5,9 +5,9 @@ from .tipo_documento import TipoDocumento
 
 
 class CursoTurma(models.Model):
-    ano = models.IntegerField()
-    turma = models.ForeignKey('Turma', on_delete=models.PROTECT)
-    curso = models.ForeignKey('Curso', on_delete=models.PROTECT)
+    ano = models.IntegerField(verbose_name='Ano')
+    turma = models.ForeignKey('Turma', on_delete=models.PROTECT, verbose_name='Turma')
+    curso = models.ForeignKey('Curso', on_delete=models.PROTECT, verbose_name='Curso')
 
     class Meta:
         constraints = [

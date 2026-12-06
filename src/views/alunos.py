@@ -1,10 +1,15 @@
 
+from django.urls import reverse
+import papertrail
+
 from django.contrib import messages
 from django.http import HttpResponseNotFound, HttpResponseNotAllowed
 from django.shortcuts import render, redirect
 
 from src.forms import AlunoForm, DocumentoForm
-from src.models import Aluno, Documento, TipoDocumento
+from src.forms.aluno import DadosAcademicosForm
+from src.models import Aluno, Curso, Documento, TipoDocumento
+from src.views import render_form_errors
 from src.views.cursos import contexto_basico_curso
 
 
@@ -24,31 +29,51 @@ def aluno_documentos(matricula=None, aluno=None, dados_aluno=None):
                 documento = Documento(tipo=tipo_documento)
                 documentos.append(DocumentoForm(instance=documento))
 
-    form = AlunoForm(dados_aluno, instance=aluno)
+    form_dados_basicos = AlunoForm(dados_aluno, instance=aluno)
+    form_dados_academicos = DadosAcademicosForm(dados_aluno, instance=aluno)
 
-    return aluno, documentos, form
+    return aluno, documentos, form_dados_basicos, form_dados_academicos
 
 def aluno(request, matricula):
     if not request.user.is_authenticated:
         return redirect('login')
 
-    aluno, documentos, dados_basicos_form = aluno_documentos(matricula, dados_aluno=request.POST)
+    aluno, documentos, dados_basicos_form, dados_academicos_form = aluno_documentos(matricula, dados_aluno=request.POST)
 
     if aluno:
         if request.method == 'POST':
             if dados_basicos_form.is_valid():
                 dados_basicos_form.save()
                 messages.success(request, 'Dados alterados com sucesso!')
+
+                evento = 'aluno-editado'
+                mensagem = f'Aluno {aluno.nome} editado!'
+
+                papertrail.log(evento, mensagem, targets={
+                    'user': request.user,
+                    'aluno': aluno,
+                }, data=dados_basicos_form.cleaned_data)
             else:
-                if dados_basicos_form.errors:
-                    for campo, erros in dados_basicos_form.errors.items():
-                        for erro in erros:
-                            messages.error(request, f'[{campo}] {erro}')
+                render_form_errors(request, dados_basicos_form)
+
+        cursos = Curso.objects.order_by('nome')
+        dados_cursos = list(map(lambda curso: contexto_basico_curso(curso=curso), cursos))
 
         return render(request, 'alunos/aluno.html', {
             'aluno': aluno,
             'documentos': documentos,
-            'dados_basicos_form': dados_basicos_form
+            'dados_basicos_form': dados_basicos_form,
+            'dados_academicos_form': dados_academicos_form,
+            'dados_cursos': dados_cursos,
+            'cursos': cursos,
+            'anos': [1, 2, 3],
+            'situacoes': ['Regular', 'Evadido', 'Transferido', 'Formado', 'Cancelado'],
+            'links': [
+                { 'label': 'Início', 'url': reverse('index') },
+                { 'label': 'Cursos', 'url': reverse('cursos') },
+                { 'label': aluno.curso_turma.curso.nome, 'url': reverse('curso', args=[aluno.curso_turma.curso.codigo]) },
+                { 'label': aluno.nome, 'url': None },
+            ]
         })
 
     return HttpResponseNotFound()
@@ -59,17 +84,22 @@ def cadastrar_aluno(request):
         return redirect('login')
 
     if request.method == 'POST':
-        contexto = contexto_basico_curso(request.POST.get('codigo_curso'))
+        form = AlunoForm(request.POST)
 
-        contexto['form'] = AlunoForm(request.POST)
-
-        if contexto['form'].is_valid() and contexto['curso']:
-            contexto['form'].save()
+        if form.is_valid():
+            form.save()
             messages.success(request, 'Aluno cadastrado com sucesso!')
+
+            nome_aluno = form.instance.nome
+            papertrail.log('aluno-criado', f'Aluno {nome_aluno} criado!', targets={
+                'user': request.user,
+                'aluno': form.instance,
+            }, data=form.cleaned_data)
         else:
-            for campo, erros in contexto['form'].errors.items():
-                for erro in erros:
-                    messages.error(request, f'[{campo}] {erro}')
+            render_form_errors(request, form)
+
+        contexto = contexto_basico_curso(request.POST.get('codigo_curso'))
+        contexto['form'] = form
 
         return render(request, 'cursos/curso.html', contexto)
 
@@ -90,16 +120,33 @@ def enviar_documento(request, matricula):
 
         if form.is_valid():
             form.instance.aluno = aluno
+
+            if form.instance.pk:
+                evento = 'documento-alterado'
+                mensagem = f'Documento {form.instance.tipo.nome} para o aluno {aluno.nome} alterado!'
+            else:
+                evento = 'documento-anexado'
+                mensagem = f'Documento {form.instance.tipo.nome} para o aluno {aluno.nome} anexado!'
+
             form.save()
+
+            papertrail.log(
+                evento,
+                mensagem,
+                targets={ 'user': request.user },
+                data=form.cleaned_data,
+            )
         else:
-            if form.errors:
-                for campo, erros in form.errors.items():
-                    for erro in erros:
-                        messages.error(campo, f'[{campo}] {erro}')
+            render_form_errors(request, form)
 
-        _, documentos, form = aluno_documentos(aluno=aluno)
+        _, documentos, form, dados_academicos_form = aluno_documentos(aluno=aluno)
 
-        return render(request, 'alunos/aluno.html', { 'aluno': aluno, 'documentos': documentos, 'dados_basicos_form': form })
+        return render(request, 'alunos/aluno.html', {
+            'aluno': aluno,
+            'documentos': documentos,
+            'dados_basicos_form': form,
+            'dados_academicos_form': dados_academicos_form,
+        })
 
     return HttpResponseNotFound()
 
@@ -110,14 +157,55 @@ def deletar(request, matricula):
             return redirect('login')
 
         if aluno := Aluno.objects.filter(matricula=matricula).first():
-            curso = aluno.curso_turma.curso.codigo
+            curso_turma = aluno.curso_turma
+            curso = curso_turma.curso
+            turma = curso_turma.turma
+            ano = curso_turma.ano
+
+            mensagem = f'Aluno {aluno.nome} com matrícula {aluno.matricula}, do curso {curso.nome}, {ano}º Ano e Turma {turma.nome} deletado!'
 
             aluno.delete()
 
             messages.success(request, 'Aluno deletado com sucesso!')
 
-            return redirect(f'/cursos/{curso}/')
+            papertrail.log(
+                'aluno-deletado',
+                mensagem,
+                targets={ 'user': request.user },
+            )
+
+            return redirect(f'/cursos/{curso.codigo}/')
 
         return HttpResponseNotFound()
 
     return HttpResponseNotAllowed(['POST'])
+
+
+def atualizar_dados_academicos(request, matricula):
+    if request.method == 'POST':
+        if not request.user.is_authenticated:
+            return redirect('login')
+
+        if aluno := Aluno.objects.filter(matricula=matricula).first():
+            form = DadosAcademicosForm(request.POST, instance=aluno)
+
+            if form.is_valid():
+                form.save()
+
+                messages.success(request, 'Dados Acadêmicos Alterados com sucesso!')
+
+                papertrail.log(
+                    'aluno-editado',
+                    f'Aluno {aluno.nome} editado!',
+                    targets={ 'user': request.user },
+                    data=form.cleaned_data,
+                )
+            else:
+                render_form_errors(request, form)
+
+            return redirect(f'/alunos/{aluno.matricula}/')
+
+        return HttpResponseNotFound()
+
+    return HttpResponseNotAllowed(['POST'])
+

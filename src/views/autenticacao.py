@@ -1,4 +1,4 @@
-import re
+import re, papertrail
 
 from django.shortcuts import render, redirect
 from django.contrib import messages
@@ -7,7 +7,6 @@ from django.contrib.auth import authenticate, login as auth_login, logout
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_POST
 
 from src.models import User
 
@@ -37,6 +36,15 @@ def login(request):
                 auth_login(request, usuario_autenticado)
 
                 messages.success(request, 'Login realizado com sucesso!')
+
+                name = usuario_autenticado.name()
+                name = name if name == usuario_autenticado.username else f'{name} ({usuario_autenticado.username})'
+
+                papertrail.log(
+                    'login-efetuado',
+                    f'Usuário {name} efetuou login!',
+                    targets={ 'user': usuario_autenticado },
+                )
 
                 return redirect('pendencias')
 
@@ -132,8 +140,21 @@ def cadastro(request):
 
 @never_cache
 def sair(request):
+    usuario = request.user
+
+    if not usuario or not usuario.is_authenticated:
+        return redirect('login')
 
     logout(request)
+
+    name = usuario.name()
+    name = name if name == usuario.username else f'{name} ({usuario.username})'
+
+    papertrail.log(
+        'logout-efetuado',
+        f'Usuário {name} efetuou logout!',
+        targets={ 'user': usuario },
+    )
 
     messages.success(
         request,

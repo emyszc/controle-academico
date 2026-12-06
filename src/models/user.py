@@ -7,10 +7,10 @@ def caminho_foto_servidor(usuario, nome_arquivo):
 
 
 class User(AbstractUser):
-    cpf = models.CharField(max_length=11)
-    matricula = models.CharField(max_length=30)
-    data_nascimento = models.DateField(null=True, blank=True)
-    foto = models.FileField(upload_to=caminho_foto_servidor, null=True, blank=True)
+    cpf = models.CharField(max_length=11, verbose_name='CPF')
+    matricula = models.CharField(max_length=30, verbose_name='Matrícula')
+    data_nascimento = models.DateField(null=True, blank=True, verbose_name='Data de Nascimento')
+    foto = models.FileField(upload_to=caminho_foto_servidor, null=True, blank=True, verbose_name='Foto')
 
     def name(self):
         nome = ''
