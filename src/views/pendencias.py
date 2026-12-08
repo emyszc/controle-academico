@@ -2,19 +2,6 @@ from django.shortcuts import render, redirect
 
 from src.models import Aluno, Curso, TipoDocumento, Turma
 
-ALUNOS = [
-    {'matricula': '2022001', 'nome': 'Ana Beatriz Sousa Lima',  'curso': 'Agropecuária', 'turma': '3º ano A', 'docs': 7, 'biblioteca': True,  'disciplina': True},
-    {'matricula': '2022002', 'nome': 'Bruno Henrique Alves',    'curso': 'Agropecuária', 'turma': '3º ano A', 'docs': 2, 'biblioteca': False, 'disciplina': False},
-    {'matricula': '2022003', 'nome': 'Carla Eduarda Rodrigues', 'curso': 'Agropecuária', 'turma': '3º ano A', 'docs': 7, 'biblioteca': True,  'disciplina': True},
-    {'matricula': '2022004', 'nome': 'Diego Martins Pereira',   'curso': 'Agropecuária', 'turma': '3º ano A', 'docs': 1, 'biblioteca': False, 'disciplina': False},
-    {'matricula': '2022007', 'nome': 'Giovana Lopes Melo',      'curso': 'Agropecuária', 'turma': '3º ano B', 'docs': 0, 'biblioteca': True,  'disciplina': False},
-    {'matricula': '2022012', 'nome': 'Isabela Ferreira Lima',   'curso': 'Agropecuária', 'turma': '3º ano A', 'docs': 3, 'biblioteca': False, 'disciplina': False},
-    {'matricula': '2022022', 'nome': 'Larissa Santos Cruz',     'curso': 'Agropecuária', 'turma': '3º ano A', 'docs': 2, 'biblioteca': False, 'disciplina': True},
-    {'matricula': '2022034', 'nome': 'Thiago Nascimento Reis',  'curso': 'Agropecuária', 'turma': '3º ano B', 'docs': 0, 'biblioteca': False, 'disciplina': False},
-]
-
-TOTAL_DOCS = 7
-
 
 def index(request):
     if not request.user.is_authenticated:
@@ -38,10 +25,9 @@ def index(request):
         filtros['curso_turma__turma__pk'] = id_turma_selecionada
 
     docs_total = TipoDocumento.objects.count()
-    docs_obrigatorios_total = TipoDocumento.objects.filter(obrigatorio=True).count()
 
     alunos = [
-        aluno.serializado(docs_total, docs_obrigatorios_total)
+        aluno.serializado(docs_total)
         for aluno in Aluno.objects.filter(**filtros).exclude(curso_turma=None)
     ]
     
@@ -87,6 +73,7 @@ def index(request):
         'ano_selecionado': ano_selecionado,
         'turma_selecionada': turma_selecionada,
         'docs_total': docs_total,
+        'links': [ { 'url': None, 'label': 'Início' } ]
     }
 
     return render(request, 'pendencias/index.html', contexto)

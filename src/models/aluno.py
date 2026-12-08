@@ -1,4 +1,5 @@
 from django.db import models
+from django.utils import timezone
 
 from .tipo_documento import TipoDocumento
 
@@ -9,6 +10,12 @@ class SituacaoAluno(models.TextChoices):
     CANCELADO = 'C', 'Cancelado'
     TRANSFERIDO = 'T', 'Transferido'
     FORMADO = 'F', 'Formado'
+
+
+class SexoChoices(models.TextChoices):
+    MASCULINO = 'M', 'Masculino'
+    FEMININO = 'F', 'Feminino'
+    NAO_IDENTIFICADO = 'N', 'Não Identificado'
 
 
 class Aluno(models.Model):
@@ -22,6 +29,8 @@ class Aluno(models.Model):
     situacao = models.CharField(max_length=1, choices=SituacaoAluno, default=SituacaoAluno.REGULAR, verbose_name='Situção')
     matriculado_presencialmente = models.BooleanField(default=False)
     ano_ingresso = models.IntegerField(verbose_name='Ano de Ingresso')
+    cota = models.ForeignKey('Cota', null=True, blank=True, on_delete=models.PROTECT)
+    sexo = models.CharField(max_length=1, choices=SexoChoices, default=SexoChoices.NAO_IDENTIFICADO)
 
     class Meta:
         verbose_name = 'Aluno'
@@ -36,6 +45,18 @@ class Aluno(models.Model):
             if foto.arquivo:
                 return foto.arquivo.url
 
+    def idade(self):
+        agora = timezone.now()
+
+        anos = agora.year - self.data_nascimento.year
+
+        if self.data_nascimento.month > agora.month:
+            anos -= 1
+        elif self.data_nascimento == agora.month and self.data_nascimento.day > agora.day:
+            anos -= 1
+
+        return anos
+
     def serializado(self, docs_total = None, docs_obrigatorios_total = None):
         if docs_total is None:
             docs_total = TipoDocumento.objects.count()
@@ -45,6 +66,29 @@ class Aluno(models.Model):
 
         docs_enviados = self.documento_set.count()
         docs_obrigatorios_enviados = self.documento_set.filter(tipo__obrigatorio=True).count()
+
+        if self.idade() >= 18:
+            docs_obrigatorios_total += 2
+
+            docs_obrigatorios_enviados += self.documento_set.filter(
+                tipo__codigo__in=['quitacao_eleitoral', 'titulo_eleitoral']
+            ).count()
+
+            if self.sexo == 'M':
+                docs_obrigatorios_total += 1
+
+                docs_obrigatorios_enviados += self.documento_set.filter(
+                    tipo__codigo='quitacao_militar'
+                ).count()
+
+        if codigo_cota := self.cota and self.cota.codigo:
+            if codigo_cota in ['baixa_renda', 'pcd']:
+                docs_obrigatorios_total += 1
+                codigo_documento = 'laudo_medico' if codigo_cota == 'pcd' else 'renda'
+
+                docs_obrigatorios_enviados += self.documento_set.filter(
+                    tipo__codigo=codigo_documento
+                ).count()
     
         if docs_enviados == docs_total:
             situacao = 'completo'

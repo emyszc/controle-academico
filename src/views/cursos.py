@@ -1,18 +1,24 @@
 
+from django.urls import reverse
 import papertrail
 
-from django.http import HttpResponseNotFound
 from django.shortcuts import render, redirect
 from django.contrib import messages
-from src.models import Aluno, Curso, Turma
+from src.models import Aluno, Cota, Curso, Turma, SEXOS
 from src.forms import CursoTurmaForm
 from src.views import render_form_errors
 
 
-def contexto_basico_curso(codigo_curso=None, curso=None):
+def contexto_basico_curso(codigo_curso=None, curso=None, cotas=None):
     contexto = {
-        'anos': [1, 2, 3]
+        'anos': [1, 2, 3],
+        'sexos': SEXOS
     }
+
+    if cotas:
+        contexto['cotas'] = cotas
+    else:
+        contexto['cotas'] = Cota.objects.order_by('nome')
 
     if not curso:
         curso = Curso.objects.filter(codigo=codigo_curso).first()
@@ -29,6 +35,12 @@ def contexto_basico_curso(codigo_curso=None, curso=None):
             for curso_turma in contexto['cursos_turmas_por_ano'][ano]:
                 curso_turma.alunos = Aluno.objects.filter(curso_turma=curso_turma).order_by('nome')
                 curso_turma.total_alunos = curso_turma.alunos.count()
+
+        contexto['links'] = [
+            { 'url': reverse('index'), 'label': 'Início' },
+            { 'url': reverse('cursos'), 'label': 'Cursos' },
+            { 'url': None, 'label': curso.nome },
+        ]
 
     return contexto
 
@@ -72,6 +84,10 @@ def cursos(request):
                 'turma-criada', 'documento-alterado', 'documento-anexado',
             ]
         ).order_by('-timestamp')[:10],
+        'links': [
+            { 'url': reverse('index'), 'label': 'Início' },
+            { 'url': None, 'label': 'Cursos' }
+        ]
     }
 
     for curso in contexto['cursos']:
@@ -86,10 +102,10 @@ def curso(request, codigo):
 
     contexto = contexto_basico_curso(codigo)
 
-    if contexto['curso']:
+    if contexto.get('curso'):
         return render(request, 'cursos/curso.html', contexto)
 
-    return HttpResponseNotFound()
+    return redirect('not_found')
 
 def login(request):
     print(f'Dados recebidos: {request.GET}')

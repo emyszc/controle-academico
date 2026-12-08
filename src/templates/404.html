@@ -1,0 +1,14 @@
+{% extends 'compartilhado/pagina-basica.html' %}
+
+{% block conteudo_principal %}
+  <div class="d-flex flex-column justify-content-center">
+    <div class="d-flex justify-content-center">
+      <i class="bi bi-person-raised-hand" style="font-size: 500px"></i>
+      <i class="bi bi-patch-question-fill" style="font-size: 100px; margin-left: -150px"></i>
+    </div>
+
+    <span class="text-center pointer text-success fs-1">
+      <a href="{% url 'index' %}">Se perdeu? Clique aqui para voltar ao início! <i class="bi bi-house-door-fill"></i></a>
+    </span>
+  </div>
+{% endblock %}

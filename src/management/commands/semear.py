@@ -1,8 +1,8 @@
 
 from django.core.management import base
-from django.contrib.auth import hashers, models
+from django.contrib.auth import hashers
 
-from src.models import Curso, Turma, TipoDocumento, User
+from src.models import Curso, Cota, Turma, TipoDocumento, User
 
 
 CURSOS = [
@@ -13,15 +13,18 @@ CURSOS = [
 ]
 
 TIPOS_DOCUMENTOS = [
-    { 'nome': 'RG',                                             'obrigatorio':  True, 'arquivo_obrigatorio': False },
-    { 'nome': 'CPF',                                            'obrigatorio':  True, 'arquivo_obrigatorio': False },
-    { 'nome': 'Comprovante de Residência',                      'obrigatorio':  True, 'arquivo_obrigatorio': False },
-    { 'nome': 'Certificado de Conclusão de Ensino Fundamental', 'obrigatorio':  True, 'arquivo_obrigatorio': False },
-    { 'nome': 'Histórico Escolar',                              'obrigatorio':  True, 'arquivo_obrigatorio': False },
-    { 'nome': 'Foto 3x4',                                       'obrigatorio': False, 'arquivo_obrigatorio':  True },
-    { 'nome': 'Certidão de Nascimento',                         'obrigatorio': False, 'arquivo_obrigatorio': False },
-    { 'nome': 'Quitação Eleitoral',                             'obrigatorio': False, 'arquivo_obrigatorio': False },
-    { 'nome': 'Quitação Militar',                               'obrigatorio': False, 'arquivo_obrigatorio': False },
+    { 'nome': 'RG',                                             'obrigatorio':  True, 'arquivo_obrigatorio': False, 'codigo': 'rg' },
+    { 'nome': 'CPF',                                            'obrigatorio':  True, 'arquivo_obrigatorio': False, 'codigo': 'cpf' },
+    { 'nome': 'Comprovante de Residência',                      'obrigatorio':  True, 'arquivo_obrigatorio':  True, 'codigo': 'residencia' },
+    { 'nome': 'Certificado de Conclusão de Ensino Fundamental', 'obrigatorio':  True, 'arquivo_obrigatorio':  True, 'codigo': 'fundamental' },
+    { 'nome': 'Histórico Escolar',                              'obrigatorio':  True, 'arquivo_obrigatorio':  True, 'codigo': 'historico' },
+    { 'nome': 'Foto 3x4',                                       'obrigatorio': False, 'arquivo_obrigatorio':  True, 'codigo': 'foto' },
+    { 'nome': 'Certidão de Nascimento',                         'obrigatorio': False, 'arquivo_obrigatorio': False, 'codigo': 'nascimento' },
+    { 'nome': 'Quitação Eleitoral',                             'obrigatorio': False, 'arquivo_obrigatorio':  True, 'codigo': 'quitacao_eleitoral' },
+    { 'nome': 'Quitação Militar',                               'obrigatorio': False, 'arquivo_obrigatorio':  True, 'codigo': 'quitacao_militar' },
+    { 'nome': 'Laudo Médico',                                   'obrigatorio': False, 'arquivo_obrigatorio':  True, 'codigo': 'laudo_medico' },
+    { 'nome': 'Título Eleitoral',                               'obrigatorio': False, 'arquivo_obrigatorio': False, 'codigo': 'titulo_eleitoral' },
+    { 'nome': 'Comprovante de Renda',                           'obrigatorio': False, 'arquivo_obrigatorio':  True, 'codigo': 'renda' },
 ]
 
 TURMAS = ['A', 'B', 'Única']
@@ -30,6 +33,13 @@ USUARIOS: list[dict[str, str]] = [
     { 'username': 'servidor.academico1', 'password': 'ifpi@2025', 'first_name': 'Servidor', 'last_name': 'Acadêmico' },
     { 'username': 'servidor.academico2', 'password': 'ifpi@2025', 'first_name': 'Servidor', 'last_name': 'Acadêmico' },
     { 'username': 'servidor.academico3', 'password': 'ifpi@2025', 'first_name': 'Servidor', 'last_name': 'Acadêmico' },
+]
+
+COTAS = [
+    { 'nome': 'Ampla Concorrência', 'codigo': 'ac' },
+    { 'nome': 'Baixa Renda', 'codigo': 'baixa_renda' },
+    { 'nome': 'Pessoa com Deficiência', 'codigo': 'pcd' },
+    { 'nome': 'Escola Pública', 'codigo': 'escola_publica' },
 ]
 
 
@@ -47,7 +57,8 @@ class Command(base.BaseCommand):
         print('\nCriando cursos...')
         for curso in CURSOS:
             print(f'Criando curso {curso["nome"]}...', end=' ')
-            Curso.objects.get_or_create(nome=curso['nome'], codigo=curso['codigo'])
+            codigo_curso = curso.pop('codigo')
+            Curso.objects.update_or_create(curso, codigo=codigo_curso)
             print('CRIADO!')
         print('Cursos criados!')
 
@@ -61,7 +72,15 @@ class Command(base.BaseCommand):
         print('\nCriando tipos de documentos...')
         for tipo_documento in TIPOS_DOCUMENTOS:
             print(f'Criando Tipo de Documento {tipo_documento["nome"]}...', end=' ')
-            nome = tipo_documento.pop('nome')
-            TipoDocumento.objects.get_or_create(tipo_documento, nome=nome)
+            codigo = tipo_documento.pop('codigo')
+            TipoDocumento.objects.update_or_create(tipo_documento, codigo=codigo)
             print('Criado!')
         print('Tipos de Documentos criados!')
+
+        print('\nCriando cotas...')
+        for cota in COTAS:
+            print(f'Criando Cota {cota["nome"]}...', end=' ')
+            codigo_cota = cota.pop('codigo')
+            Cota.objects.update_or_create(cota, codigo=codigo_cota)
+            print('Criada!')
+        print('Codas criadas!')

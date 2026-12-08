@@ -13,7 +13,7 @@ class AlunoForm(forms.ModelForm):
         fields = (
             'nome', 'email', 'matricula', 'data_nascimento',
             'curso_turma', 'situacao', 'matriculado_presencialmente',
-            'ano_ingresso'
+            'ano_ingresso', 'cota', 'sexo'
         )
 
     def clean(self):
@@ -57,6 +57,57 @@ class DadosAcademicosForm(forms.ModelForm):
             documentos_aluno = self.instance.documento_set.filter(tipo__obrigatorio=True).count()
             documentos_obrigatorios = TipoDocumento.objects.filter(obrigatorio=True).count()
             documentos_faltando = documentos_obrigatorios - documentos_aluno
+
+            mensagem_basica = 'Aluno ainda não está apto para formar!'
+
+            if self.instance.idade() >= 18:
+                if not self.instance.documento_set.filter(tipo__codigo='quitacao_eleitoral').exists():
+                    documentos_faltando += 1
+
+                    self.add_error(
+                        'situacao',
+                        f'{mensagem_basica} Quitação Eleitoral não anexada!'
+                    )
+
+                if not self.instance.documento_set.filter(tipo__codigo='titulo_eleitoral').exists():
+                    documentos_faltando += 1
+
+                    self.add_error(
+                        'situacao',
+                        f'{mensagem_basica} Título Eleitoral não anexado/informado!'
+                    )
+
+                if self.instance.sexo == 'M':
+                    if not self.instance.documento_set.filter(tipo__codigo='quitacao_militar').exists():
+                        documentos_faltando += 1
+
+                        self.add_error(
+                            'situacao',
+                            f'{mensagem_basica} Quitação Militar não anexada!'
+                        )
+
+            if codigo_cota := self.instance.cota and self.instance.cota.codigo:
+                if (
+                    codigo_cota == 'baixa_renda'
+                    and not self.instance.documento_set.filter(tipo__codigo='renda').exists()
+                ):
+                    documentos_faltando += 1
+
+                    self.add_error(
+                        'situacao',
+                        f'{mensagem_basica} Comprovante de Renda não anexado!'
+                    )
+
+                if (
+                    codigo_cota == 'pcd'
+                    and not self.instance.documento_set.filter(tipo__codigo='laudo_medico').exists()
+                ):
+                    documentos_faltando += 1
+
+                    self.add_error(
+                        'situacao',
+                        f'{mensagem_basica} Laudo Médico não anexado!'
+                    )
 
             if documentos_faltando:
                 self.add_error(

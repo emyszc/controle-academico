@@ -4,7 +4,7 @@ from django.db import models
 
 
 def caminho_documento_aluno(documento, nome_arquivo):
-    return f'{documento.aluno.id}/{nome_arquivo}'
+    return f'documentos-alunos/{documento.aluno.id}/{nome_arquivo}'
 
 
 class Documento(models.Model):

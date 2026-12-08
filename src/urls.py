@@ -17,9 +17,10 @@ Including another URLconf
 from django.contrib import admin
 from django.conf import settings
 from django.conf.urls import static
-from django.urls import path
+from django.urls import path, re_path
 
 from src.views import \
+    not_found, \
     alunos, \
     autenticacao, \
     biblioteca, \
@@ -51,3 +52,7 @@ urlpatterns = [
 ]
 
 urlpatterns += static.static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+urlpatterns += [
+    re_path(r'.*/', not_found, name='not_found'),
+]

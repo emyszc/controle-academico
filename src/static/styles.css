@@ -115,7 +115,7 @@ select {
 }
 
 .page {
-  min-height: calc(100vh - 138px)
+  min-height: calc(100vh - 90px)
 }
 
 .wrap {

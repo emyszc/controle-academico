@@ -6,3 +6,6 @@ from .aluno import Aluno
 from .documento import Documento
 from .tipo_documento import TipoDocumento
 from .user import User
+from .cota import Cota
+
+SEXOS = [ 'Masculino', 'Feminino', 'Não Informado' ]

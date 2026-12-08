@@ -1,4 +1,5 @@
 
+from django.urls import reverse
 import papertrail
 
 from django.contrib import messages
@@ -13,10 +14,15 @@ def formulario(request: HttpRequest):
     if not request.user.is_authenticated:
         return redirect('login')
 
+    links = [
+        { 'url': reverse('index'), 'label': 'Início' },
+        { 'url': None, 'label': 'Informações Pessoais' }
+    ]
+
     if request.method == 'GET':
         form = UserForm(instance=request.user)
 
-        return render(request, 'users/formulario.html', { 'form': form })
+        return render(request, 'users/formulario.html', { 'form': form, 'links': links })
 
     if request.method == 'POST':
         form = UserForm(request.POST, request.FILES, instance=request.user)
@@ -32,11 +38,11 @@ def formulario(request: HttpRequest):
             )
 
             messages.success(request, 'Informações alteradas com sucesso!')
-            return render(request, 'users/formulario.html', { 'form': form })
+            return render(request, 'users/formulario.html', { 'form': form, 'links': links })
         else:
             render_form_errors(request, form)
 
-        return render(request, 'users/formulario.html', { 'form': form })
+        return render(request, 'users/formulario.html', { 'form': form, 'links': links })
 
     return redirect('login')
 

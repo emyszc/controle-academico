@@ -2,6 +2,7 @@
 from django import forms
 from django.contrib import messages
 from django.http import HttpRequest
+from django.shortcuts import render
 
 
 def render_form_errors(request: HttpRequest, form: forms.ModelForm):
@@ -19,3 +20,11 @@ def render_form_errors(request: HttpRequest, form: forms.ModelForm):
 
             for error in errors:
                 messages.error(request, f'{label} {error}'.strip())
+
+
+def not_found(request: HttpRequest):
+    return render(request, '404.html', {
+        'links': [
+            { 'label': 'Perdido', 'url': None }
+        ]
+    })

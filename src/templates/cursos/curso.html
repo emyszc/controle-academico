@@ -221,6 +221,15 @@
             </div>
 
             <div class="form-group">
+              <label for="sexo" class="form-label">Sexo</label>
+              <select name="sexo" id="sexo" class="form-select">
+                {% for sexo in sexos %}
+                  <option value="{{ sexo|first }}" {% if sexo|first == dados_basicos_form.instance.sexo %}selected{% endif %}>{{ sexo }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="form-group">
               <label for="curso" class="form-label">Curso</label>
               <input id="curso" type="text" readonly="readonly" value="{{ curso.nome }}" class="form-control">
               <input type="hidden" value="{{ curso.codigo }}" name="codigo_curso"/>
@@ -273,6 +282,15 @@
             <div class="form-group">
               <label for="ano_ingresso" class="form-label">Ano de Ingresso</label>
               <input min="1" type="number" placeholder="Ano de Ingresso do Aluno" type="ano_ingresso" name="ano_ingresso" class="form-control" value="{{ form.instance.ano_ingresso }}">
+            </div>
+
+            <div class="form-group">
+              <label for="cota" class="form-label">Cota</label>
+              <select name="cota" id="cota" class="form-select">
+                {% for cota in cotas %}
+                  <option value="{{ cota.pk }}" {% if cota == form.instance.cota %}selected{% endif %}>{{ cota.nome }}</option>
+                {% endfor %}
+              </select>
             </div>
 
             <div class="form-group mt-2">

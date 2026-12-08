@@ -3,12 +3,12 @@ from django.urls import reverse
 import papertrail
 
 from django.contrib import messages
-from django.http import HttpResponseNotFound, HttpResponseNotAllowed
+from django.http import HttpResponseNotAllowed
 from django.shortcuts import render, redirect
 
 from src.forms import AlunoForm, DocumentoForm
 from src.forms.aluno import DadosAcademicosForm
-from src.models import Aluno, Curso, Documento, TipoDocumento
+from src.models import SEXOS, Aluno, Cota, Curso, Documento, TipoDocumento
 from src.views import render_form_errors
 from src.views.cursos import contexto_basico_curso
 
@@ -56,11 +56,14 @@ def aluno(request, matricula):
             else:
                 render_form_errors(request, dados_basicos_form)
 
+        cotas = Cota.objects.order_by('nome')
         cursos = Curso.objects.order_by('nome')
-        dados_cursos = list(map(lambda curso: contexto_basico_curso(curso=curso), cursos))
+        dados_cursos = list(map(lambda curso: contexto_basico_curso(curso=curso, cotas=cotas), cursos))
 
         return render(request, 'alunos/aluno.html', {
             'aluno': aluno,
+            'cotas': cotas,
+            'sexos': SEXOS,
             'documentos': documentos,
             'dados_basicos_form': dados_basicos_form,
             'dados_academicos_form': dados_academicos_form,
@@ -76,7 +79,7 @@ def aluno(request, matricula):
             ]
         })
 
-    return HttpResponseNotFound()
+    return redirect('not_found')
 
 
 def cadastrar_aluno(request):
@@ -103,7 +106,7 @@ def cadastrar_aluno(request):
 
         return render(request, 'cursos/curso.html', contexto)
 
-    return HttpResponseNotFound()
+    return redirect('not_found')
 
 
 def enviar_documento(request, matricula):
@@ -130,6 +133,8 @@ def enviar_documento(request, matricula):
 
             form.save()
 
+            messages.success(request, mensagem)
+
             papertrail.log(
                 evento,
                 mensagem,
@@ -139,16 +144,9 @@ def enviar_documento(request, matricula):
         else:
             render_form_errors(request, form)
 
-        _, documentos, form, dados_academicos_form = aluno_documentos(aluno=aluno)
+        return redirect(reverse('aluno', args=[aluno.matricula]))
 
-        return render(request, 'alunos/aluno.html', {
-            'aluno': aluno,
-            'documentos': documentos,
-            'dados_basicos_form': form,
-            'dados_academicos_form': dados_academicos_form,
-        })
-
-    return HttpResponseNotFound()
+    return redirect('not_found')
 
 
 def deletar(request, matricula):
@@ -176,7 +174,7 @@ def deletar(request, matricula):
 
             return redirect(f'/cursos/{curso.codigo}/')
 
-        return HttpResponseNotFound()
+        return redirect('not_found')
 
     return HttpResponseNotAllowed(['POST'])
 
@@ -205,7 +203,7 @@ def atualizar_dados_academicos(request, matricula):
 
             return redirect(f'/alunos/{aluno.matricula}/')
 
-        return HttpResponseNotFound()
+        return redirect('not_found')
 
     return HttpResponseNotAllowed(['POST'])
 
