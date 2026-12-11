@@ -1,6 +1,6 @@
 from django.shortcuts import render, redirect
 
-from src.models import Aluno, Curso, TipoDocumento, Turma
+from src.models import STATUS_ALUNO, Aluno, Cota, Curso, TipoDocumento, Turma
 
 
 def index(request):
@@ -23,6 +23,21 @@ def index(request):
 
     if id_turma_selecionada := request.GET.get('turma', ''):
         filtros['curso_turma__turma__pk'] = id_turma_selecionada
+
+    if ano_ingresso := request.GET.get('ano_ingresso'):
+        filtros['ano_ingresso'] = ano_ingresso
+
+    if cota_selecionada := request.GET.get('cota'):
+        filtros['cota__id'] = cota_selecionada
+
+    if status_aluno_selecionado := request.GET.get('status'):
+        filtros['situacao'] = status_aluno_selecionado
+
+    if modo_matricula := request.GET.get('modo_matricula'):
+        if modo_matricula == 'online':
+            filtros['matriculado_presencialmente'] = False
+        elif modo_matricula == 'presencial':
+            filtros['matriculado_presencialmente'] = True
 
     docs_total = TipoDocumento.objects.count()
 
@@ -60,6 +75,7 @@ def index(request):
 
 
     contexto = {
+        'ano_ingresso': ano_ingresso,
         'alunos_por_curso': alunos_por_curso,
         'grupos': grupos,
         'resumo': resumo,
@@ -72,8 +88,12 @@ def index(request):
         'id_curso_selecionado': id_curso_selecionado,
         'ano_selecionado': ano_selecionado,
         'turma_selecionada': turma_selecionada,
-        'docs_total': docs_total,
-        'links': [ { 'url': None, 'label': 'Início' } ]
+        'links': [ { 'url': None, 'label': 'Início' } ],
+        'cotas': Cota.objects.order_by('nome'),
+        'cota_selecionada': cota_selecionada,
+        'status_aluno': STATUS_ALUNO,
+        'status_aluno_selecionado': status_aluno_selecionado,
+        'modo_matricula': modo_matricula,
     }
 
     return render(request, 'pendencias/index.html', contexto)

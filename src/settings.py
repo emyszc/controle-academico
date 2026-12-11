@@ -116,7 +116,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = 'pt-br'
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'America/Sao_Paulo'
 
 USE_I18N = True
 
@@ -148,6 +148,7 @@ if os.environ.get('ENV') == 'prod':
     SUPABASE_URL = os.getenv('SUPABASE_URL')
     SUPABASE_KEY = os.getenv('SUPABASE_KEY')
     SUPABASE_BUCKET = os.getenv('SUPABASE_BUCKET_NAME')
+    SUPABASE_STORAGE_TRUST_FILE_EXTENSION_CONTENT_TYPE = True
 
     STORAGES = {
         'default': {

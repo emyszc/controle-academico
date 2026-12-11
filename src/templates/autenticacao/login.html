@@ -23,8 +23,9 @@
 </head>
 
 <body>
-    {% include 'compartilhado/mensagens.html' %}
-    <main class="login">
+    <main class="login d-flex flex-column">
+        {% include 'compartilhado/mensagens.html' %}
+
         <div class="loginbox border rounded-5" style="background-color: rgba(255, 255, 255, 0.6); padding: 20px;">
             <div style="text-align:center">
                 <img src="{% static 'img/logoIFcapau.png' %}" alt="Logo do Site" width="140" height="195">

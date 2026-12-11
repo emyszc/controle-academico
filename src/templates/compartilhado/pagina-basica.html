@@ -23,9 +23,10 @@
 
     <main class="page container mb-5 pt-2 pb-5 min-h-100" style="background-color: rgba(255, 255, 255, 0.9)">
       <div class="d-flex flex-column">
-        <div class="d-flex justify-content-between">
+        <div class="d-flex justify-content-between align-items-center">
           {% if links %}
-            <nav class="d-flex gap-2" style="--bs-breadcrumb-divider: '>';">
+            <span class="d-md-none d-block">&nbsp;</span>
+            <nav class="d-md-flex gap-2 d-none" style="--bs-breadcrumb-divider: '>';">
               Você está aqui:
 
               <ol class="breadcrumb">
@@ -79,6 +80,7 @@
         crossorigin="anonymous"></script>
 
     <script defer src="{% static 'scripts/alert.js' %}"></script>
+    <script defer src="{% static 'scripts/alteracoes.js' %}"></script>
     <script defer src="{% static 'scripts/form-submit.js' %}"></script>
 
     {% block scripts %}

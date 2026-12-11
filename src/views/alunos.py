@@ -3,14 +3,15 @@ from django.urls import reverse
 import papertrail
 
 from django.contrib import messages
-from django.http import HttpResponseNotAllowed
+from django.http import FileResponse, HttpResponseNotAllowed
 from django.shortcuts import render, redirect
 
 from src.forms import AlunoForm, DocumentoForm
 from src.forms.aluno import DadosAcademicosForm
-from src.models import SEXOS, Aluno, Cota, Curso, Documento, TipoDocumento
+from src.models import SEXOS, STATUS_ALUNO, Aluno, Cota, Curso, Documento, TipoDocumento
 from src.views import render_form_errors
 from src.views.cursos import contexto_basico_curso
+from src.services import RelatorioAluno
 
 
 def aluno_documentos(matricula=None, aluno=None, dados_aluno=None):
@@ -60,6 +61,8 @@ def aluno(request, matricula):
         cursos = Curso.objects.order_by('nome')
         dados_cursos = list(map(lambda curso: contexto_basico_curso(curso=curso, cotas=cotas), cursos))
 
+        alteracoes = papertrail.related_to(aluno=aluno)
+
         return render(request, 'alunos/aluno.html', {
             'aluno': aluno,
             'cotas': cotas,
@@ -70,7 +73,8 @@ def aluno(request, matricula):
             'dados_cursos': dados_cursos,
             'cursos': cursos,
             'anos': [1, 2, 3],
-            'situacoes': ['Regular', 'Evadido', 'Transferido', 'Formado', 'Cancelado'],
+            'situacoes': STATUS_ALUNO,
+            'alteracoes': alteracoes,
             'links': [
                 { 'label': 'Início', 'url': reverse('index') },
                 { 'label': 'Cursos', 'url': reverse('cursos') },
@@ -138,7 +142,7 @@ def enviar_documento(request, matricula):
             papertrail.log(
                 evento,
                 mensagem,
-                targets={ 'user': request.user },
+                targets={ 'user': request.user, 'aluno': aluno },
                 data=form.cleaned_data,
             )
         else:
@@ -195,7 +199,7 @@ def atualizar_dados_academicos(request, matricula):
                 papertrail.log(
                     'aluno-editado',
                     f'Aluno {aluno.nome} editado!',
-                    targets={ 'user': request.user },
+                    targets={ 'user': request.user, 'aluno': aluno },
                     data=form.cleaned_data,
                 )
             else:
@@ -207,3 +211,13 @@ def atualizar_dados_academicos(request, matricula):
 
     return HttpResponseNotAllowed(['POST'])
 
+def relatorio(request, matricula):
+    if not request.user.is_authenticated:
+        return redirect('login')
+
+    if aluno := Aluno.objects.filter(matricula=matricula).first():
+        buffer = RelatorioAluno.gerar_pdf(aluno)
+
+        return FileResponse(buffer, filename=f'{aluno.matricula}.pdf')
+
+    return redirect('not_found')

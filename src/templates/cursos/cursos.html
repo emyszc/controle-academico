@@ -4,8 +4,8 @@
 
 {% block conteudo_principal %}
 <div class="d-flex flex-column mx-2 gap-2">
-    <div class="d-flex justify-content-between">
-        <div class="d-flex gap-2 mt-2">
+    <div class="d-flex justify-content-between row gap-4 gap-md-0">
+        <div class="d-flex gap-2 mt-2 col-12 col-md-10">
             <div class="d-flex flex-column align-text-center justify-content-center">
                 <img src="{% static 'img/logos/cursos/cursos.svg' %}" width="60"/>
             </div>
@@ -16,7 +16,7 @@
             </div>
         </div>
 
-        <div class="d-flex flex-column justify-content-center">
+        <div class="d-flex flex-column justify-content-center col-12 col-md-2">
             <button type="button" class="btn btn-success rounded-0" data-bs-toggle="modal" data-bs-target="#modal-cadastrar-turma">
                 <i class="bi bi-plus-circle"></i> Cadastrar Turma
             </button>
@@ -26,12 +26,12 @@
     {% include 'compartilhado/mensagens.html' %}
 
     <div class="container">
-        <div class="row my-5">
-            <div class="col d-flex justify-content-center">
-                <div class="card align-self-center" style="width: 400px">
+        <div class="row my-5 gap-5 gap-md-0">
+            <div class="col-12 col-md-6 d-flex justify-content-center">
+                <div class="card align-self-center" style="width: 400px; height: 124px;">
                     <div class="card-body">
-                        <div class="d-flex gap-2" style="width: 200px">
-                            <img src="{% static 'img/logos/cursos/agro.svg' %}" width="120"/>
+                        <div class="d-flex gap-2">
+                            <img src="{% static 'img/logos/cursos/agro.svg' %}" width="90" height="90" />
 
                             <div class="d-flex flex-column justify-content-around">
                                 <span class="card-titulo">Técnico em Agropecuária</span>
@@ -48,10 +48,10 @@
                 </div>
             </div>
 
-            <div class="col d-flex justify-content-center">
-                <div class="card" style="width: 400px">
+            <div class="col-12 col-md-6 d-flex justify-content-center">
+                <div class="card" style="width: 400px; height: 124px;">
                     <div class="card-body">
-                        <div class="d-flex gap-2" style="width: 200px">
+                        <div class="d-flex gap-2">
                             <img src="{% static 'img/logos/cursos/min.svg' %}" width="90"/>
 
                             <div class="d-flex flex-column justify-content-around">
@@ -70,11 +70,11 @@
             </div>
         </div>
 
-        <div class="row my-5">
-            <div class="col d-flex justify-content-center">
-                <div class="card" style="width: 400px">
-                    <div class="card-body" style="width: 400px;">
-                        <div class="d-flex gap-2" style="width: 200px">
+        <div class="row my-5 gap-5 gap-md-0">
+            <div class="col-12 col-md-6 d-flex justify-content-center">
+                <div class="card" style="width: 400px; height: 124px;">
+                    <div class="card-body">
+                        <div class="d-flex gap-2">
                             <img src="{% static 'img/logos/cursos/info.svg' %}" width="90"/>
 
                             <div class="d-flex flex-column justify-content-around">
@@ -92,10 +92,10 @@
                 </div>
             </div>
 
-            <div class="col d-flex justify-content-center">
-                <div class="card" style="width: 400px">
-                    <div class="card-body" style="width: 400px;">
-                        <div class="d-flex gap-2" style="width: 200px">
+            <div class="col-12 col-md-6 d-flex justify-content-center">
+                <div class="card" style="width: 400px; height: 124px;">
+                    <div class="card-body">
+                        <div class="d-flex gap-2">
                             <img src="{% static 'img/logos/cursos/adm.svg' %}" width="90"/>
 
                             <div class="d-flex flex-column justify-content-around">
@@ -175,13 +175,4 @@
         </div>
     </div>
 </div>
-{% endblock %}
-
-{% block scripts %}
-  <script>
-    for (const element of document.querySelectorAll('.json-data')) {
-      const jsonData = JSON.parse(element.innerHTML)
-      element.innerHTML = JSON.stringify(jsonData, null, 4)
-    }
-  </script>
 {% endblock %}

@@ -4,9 +4,9 @@
 {% load filtros_customizados %}
 
 {% block conteudo_principal %}
-  <div class="d-flex flex-column gap-2">
-    <div class="d-flex justify-content-between">
-      <div class="d-flex">
+  <div class="d-flex flex-column gap-2 mb-2">
+    <div class="d-flex justify-content-between row">
+      <div class="d-flex col-12 col-md-10">
         <img src="{% static 'img/logos/cursos/cursos.svg' %}" width="80"/>
 
         <div class="d-flex flex-column">
@@ -15,8 +15,8 @@
         </div>
       </div>
 
-      <div class="d-flex">
-        <div class="d-flex flex-column justify-content-center">
+      <div class="d-flex col-12 col-md-2 justify-content-end">
+        <div class="d-flex flex-column justify-content-center align-items-center">
           <button type="button" data-bs-toggle="modal" data-bs-target="#modal-cadastrar-aluno" class="btn btn-success rounded-0">
             <i class="bi bi-person-add"></i> Cadastrar Aluno
           </button>
@@ -155,7 +155,7 @@
 
                                 <a
                                   href="{% url 'aluno' aluno.matricula %}"
-                                  class="btn btn-outline-secondary btn-sm border border-secondary"
+                                  class="d-flex gap-1 btn btn-outline-secondary btn-sm border border-secondary"
                                 >
                                   <i class="bi bi-eye"></i>
                                   Visualizar
@@ -163,7 +163,7 @@
 
                                 <a
                                   href="#"
-                                  class="btn btn-outline-danger btn-sm border border-danger"
+                                  class="d-flex gap-1 btn btn-outline-danger btn-sm border border-danger"
                                   data-bs-toggle="modal"
                                   data-bs-target="#confirmar_remocao_aluno_{{ aluno.matricula }}"
                                 >
@@ -211,11 +211,6 @@
             </div>
 
             <div class="form-group">
-              <label for="email" class="form-label">Email</label>
-              <input id="email" type="text" name="email" class="form-control" placeholder="Email institucional do Aluno" value="{{ form.instance.email }}">
-            </div>
-
-            <div class="form-group">
               <label for="data_nascimento" class="form-label">Data de Nascimento</label>
               <input id="data_nascimento" type="date" name="data_nascimento" class="form-control" value="{{ form.instance.data_nascimento|date:'c' }}">
             </div>
@@ -236,8 +231,49 @@
             </div>
 
             <div class="form-group">
+              <label for="ano_ingresso" class="form-label">Ano de Ingresso</label>
+              <input min="1"
+                type="number"
+                placeholder="Ano de Ingresso do Aluno"
+                type="ano_ingresso"
+                name="ano_ingresso"
+                class="form-control"
+                value="{{ form.instance.ano_ingresso }}"
+                oninput="atualizarMatricula(this)"
+              >
+            </div>
+
+            <div class="form-group">
               <label for="matricula" class="form-label">Matrícula</label>
-              <input id="matricula" type="text" name="matricula" placeholder="Matrícula do Aluno" class="form-control" value="{{ form.instance.matricula }}">
+              <input id="matricula"
+                type="text"
+                name="matricula"
+                placeholder="Matrícula do Aluno"
+                class="form-control"
+                value="{{ form.instance.matricula }}"
+                onchange="atualizaEdicaoManual(this)"
+                oninput="atualizarEmail(this)"
+                data-matricula-curso="{{ curso.matricula }}"
+              >
+            </div>
+
+            <div class="form-group">
+              <label for="email" class="form-label">Email</label>
+
+              <div class="input-group">
+                <input id="email" type="hidden" name="email" value="{{ form.instance.email }}">
+                <div class="input-group-text">capau.</div>
+                <input
+                  id="_email"
+                  type="text"
+                  class="form-control"
+                  placeholder="Email institucional do Aluno"
+                  value="{{ form.instance.email|split:'@'|na_posicao:0|split:'.'|split:1|na_posicao:1|join:'.' }}"
+                  oninput="email.value = `capau.${this.value}@aluno.ifpi.edu.br`"
+                  onchange="atualizaEdicaoManual(this)"
+                >
+                <div class="input-group-text">@aluno.ifpi.edu.br</div>
+              </div>
             </div>
 
             <div class="form-group">
@@ -280,11 +316,6 @@
             </div>
 
             <div class="form-group">
-              <label for="ano_ingresso" class="form-label">Ano de Ingresso</label>
-              <input min="1" type="number" placeholder="Ano de Ingresso do Aluno" type="ano_ingresso" name="ano_ingresso" class="form-control" value="{{ form.instance.ano_ingresso }}">
-            </div>
-
-            <div class="form-group">
               <label for="cota" class="form-label">Cota</label>
               <select name="cota" id="cota" class="form-select">
                 {% for cota in cotas %}
@@ -307,4 +338,32 @@
       </div>
     </div>
   </div>
+{% endblock %}
+
+{% block scripts %}
+  <script>
+    function atualizarMatricula(elementoAnoIngresso) {
+      const elementoMatricula = document.getElementById('matricula')
+
+      if (elementoMatricula.dataset.edicaoManual == 'sim') return;
+
+      elementoMatricula.value = `${elementoAnoIngresso.value}${elementoMatricula.dataset.matriculaCurso}`
+
+      atualizarEmail(elementoMatricula)
+    }
+
+    function atualizarEmail(elementoMatricula) {
+      const _elementoEmail = document.getElementById('_email')
+      const elementoEmail = document.getElementById('email')
+
+      if (_elementoEmail.dataset.edicaoManual == 'sim') return;
+
+      _elementoEmail.value = elementoMatricula.value
+      elementoEmail.value = `capau.${elementoMatricula.value}@aluno.ifpi.edu.br`
+    }
+
+    function atualizaEdicaoManual(elemento) {
+      elemento.dataset.edicaoManual = !!elemento.value ? 'sim' : 'nao'
+    }
+  </script>
 {% endblock %}

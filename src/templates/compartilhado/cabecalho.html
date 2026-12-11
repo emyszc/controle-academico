@@ -2,39 +2,174 @@
 
 <link rel="stylesheet" href="{% static 'styles.css' %}">
 
-<header class="top sticky-top">
-    <div class="brand"> <img src="{% static 'img/if.png' %}" alt="" width="20" height="30">
-        <div><b>Instituto Federal</b><small>Piauí — Campus Paulistana</small></div>
+<header class="top sticky-top d-flex justify-content-between">
+    <div class="brand">
+        <a href="{% url 'index' %}" class="d-flex gap-2 align-items-center">
+          <img src="{% static 'img/if.png' %}" alt="" width="20" height="30">
+
+          <div class="d-none d-md-flex flex-column justify-content-around">
+              <b>Instituto Federal</b>
+              <small>Piauí — Campus Paulistana</small>
+          </div>
+        </a>
     </div>
-    <nav class="nav">
-        <a {% if request.path == '/pendencias/' %} class="active" {% endif %} href="{% url 'pendencias' %}">Documentos</a>
-        <a {% if request.path == '/biblioteca/' %} class="active" {% endif %} href="{% url 'biblioteca' %}">Biblioteca</a>
-        <a {% if request.path == '/disciplina/' %} class="active" {% endif %} href="{% url 'disciplina' %}">Disciplina</a>
-        <a {% if request.path == '/cursos/' %} class="active" {% endif %} href="{% url 'cursos' %}">Cursos</a>
+
+    <nav class="nav d-none d-lg-flex">
+        <a {% if request.path == '/pendencias/' %}class="active"{% endif %}
+           href="{% url 'pendencias' %}">Documentos</a>
+
+        <a {% if request.path == '/biblioteca/' %}class="active"{% endif %}
+           href="{% url 'biblioteca' %}">Biblioteca</a>
+
+        <a {% if request.path == '/disciplina/' %}class="active"{% endif %}
+           href="{% url 'disciplina' %}">Disciplina</a>
+
+        <a {% if request.path|slice:':8' == '/cursos/' %}class="active"{% endif %}
+           href="{% url 'cursos' %}">Cursos</a>
+
+        <a {% if request.path == '/alteracoes/' %}class="active"{% endif %}
+           href="{% url 'alteracoes' %}">Alterações</a>
     </nav>
 
-    <a class="light-on-hover" href="{% url 'informacoes_pessoais' %}">
-        <div class="d-flex justify-content-center align-items-center gap-2 pointer verde-bem-clarinho px-2">
-            <div class="rounded-circle d-flex justify-content-center align-items-center overflow-hidden">
-                <div class="avatar text-bg-info">
-                    {% if request.user.foto %}
-                    <img src="{{ request.user.foto.url }}" class="avatar-img object-fit-cover" width="50" height="50">
-                    {% else %}
-                    {{ request.user.first_name|first|upper }}{{ request.user.last_name|last|upper }}
-                    {% endif %}
-                </div>
-            </div>
+    <div class="d-none d-lg-flex align-items-center gap-3">
 
-            <div class="d-flex flex-column justify-content-center">
-                {{ request.user.name }}
-                <span style="color:#bbf7d0">Controle Acadêmico</span>
+        {% partialdef info inline %}
+          <a class="light-on-hover" href="{% url 'informacoes_pessoais' %}">
+              <div class="d-flex justify-content-center align-items-center gap-2 pointer verde-bem-clarinho px-2">
+                  <div class="rounded-circle d-flex justify-content-center align-items-center overflow-hidden">
+                      <div class="avatar text-bg-info">
+                          {% if request.user.foto %}
+                              <img src="{{ request.user.foto.url }}"
+                                   class="avatar-img object-fit-cover"
+                                   width="50" height="50">
+                          {% else %}
+                              {{ request.user.first_name|first|upper }}{{ request.user.last_name|last|upper }}
+                          {% endif %}
+                      </div>
+                  </div>
+
+                  <div class="d-flex flex-column justify-content-center">
+                      {{ request.user.name }}
+                      <span style="color:#bbf7d0">Controle Acadêmico</span>
+                  </div>
+              </div>
+          </a>
+        {% endpartialdef %}
+
+        <a class="btn btn-outline-danger" href="{% url 'sair' %}">
+            <i class="bi bi-box-arrow-in-left"></i>
+            Sair
+        </a>
+    </div>
+
+    <div class="d-lg-none">
+      {% partial info %}
+    </div>
+
+    <button class="btn btn-outline-light d-lg-none"
+            type="button"
+            data-bs-toggle="offcanvas"
+            data-bs-target="#mobileNavigation"
+            aria-controls="mobileNavigation"
+            aria-label="Abrir menu">
+
+        <i class="bi bi-list fs-3"></i>
+    </button>
+
+</header>
+
+
+<div class="offcanvas offcanvas-end d-lg-none"
+     tabindex="-1"
+     id="mobileNavigation"
+     aria-labelledby="mobileNavigationLabel">
+
+    <div class="offcanvas-header">
+        <div class="brand">
+            <img src="{% static 'img/if.png' %}" alt="" width="20" height="30">
+
+            <div>
+                <b id="mobileNavigationLabel">Instituto Federal</b>
+                <small>Piauí — Campus Paulistana</small>
             </div>
         </div>
-    </a>
 
-    <a class="btn btn-outline-danger" href="{% url 'sair' %}">
-        <i class="bi bi-box-arrow-in-left"></i>
+        <button type="button"
+                class="btn-close"
+                data-bs-dismiss="offcanvas"
+                aria-label="Fechar">
+        </button>
+    </div>
 
-        Sair
-    </a>
-</header>
+    <div class="offcanvas-body">
+        <a href="{% url 'informacoes_pessoais' %}"
+           class="light-on-hover text-decoration-none">
+
+            <div class="d-flex align-items-center gap-3 p-2">
+
+                <div class="rounded-circle d-flex justify-content-center align-items-center overflow-hidden">
+                    <div class="avatar text-bg-info">
+                        {% if request.user.foto %}
+                            <img src="{{ request.user.foto.url }}"
+                                 class="avatar-img object-fit-cover"
+                                 width="50" height="50">
+                        {% else %}
+                            {{ request.user.first_name|first|upper }}{{ request.user.last_name|last|upper }}
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="d-flex flex-column justify-content-center">
+                    <strong>{{ request.user.name }}</strong>
+                    <small class="text-secondary">Controle Acadêmico</small>
+                </div>
+
+                <i class="bi bi-chevron-right ms-auto"></i>
+            </div>
+        </a>
+
+        <hr>
+
+        <nav class="d-flex flex-column gap-2">
+
+            <a class="nav-link {% if request.path == '/pendencias/' %}active{% endif %}"
+               href="{% url 'pendencias' %}">
+                <i class="bi bi-file-earmark-text me-2"></i>
+                Documentos
+            </a>
+
+            <a class="nav-link {% if request.path == '/biblioteca/' %}active{% endif %}"
+               href="{% url 'biblioteca' %}">
+                <i class="bi bi-book me-2"></i>
+                Biblioteca
+            </a>
+
+            <a class="nav-link {% if request.path == '/disciplina/' %}active{% endif %}"
+               href="{% url 'disciplina' %}">
+                <i class="bi bi-journal-bookmark me-2"></i>
+                Disciplina
+            </a>
+
+            <a class="nav-link {% if request.path|slice:':8' == '/cursos/' %}active{% endif %}"
+               href="{% url 'cursos' %}">
+                <i class="bi bi-mortarboard me-2"></i>
+                Cursos
+            </a>
+
+            <a class="nav-link {% if request.path == '/alteracoes/' %}active{% endif %}"
+               href="{% url 'alteracoes' %}">
+                <i class="bi bi-clock-history me-2"></i>
+                Alterações
+            </a>
+        </nav>
+
+        <hr>
+
+        <a class="btn btn-outline-danger w-100"
+           href="{% url 'sair' %}">
+            <i class="bi bi-box-arrow-in-left me-2"></i>
+            Sair
+        </a>
+    </div>
+</div>
+

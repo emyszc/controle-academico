@@ -3,6 +3,7 @@ from django.utils import timezone
 
 from .tipo_documento import TipoDocumento
 
+STATUS_ALUNO = ['Regular', 'Evadido', 'Transferido', 'Formado', 'Cancelado']
 
 class SituacaoAluno(models.TextChoices):
     REGULAR = 'R', 'Regular'
@@ -57,34 +58,43 @@ class Aluno(models.Model):
 
         return anos
 
-    def serializado(self, docs_total = None, docs_obrigatorios_total = None):
+    def serializado(self, docs_total = None, incluir_tabela_documentos = False):
         if docs_total is None:
             docs_total = TipoDocumento.objects.count()
 
-        if docs_obrigatorios_total is None:
-            docs_obrigatorios_total = TipoDocumento.objects.filter(obrigatorio=True).count()
+        docs_obrigatorios_total = TipoDocumento.objects.filter(obrigatorio=True).count()
 
         docs_enviados = self.documento_set.count()
         docs_obrigatorios_enviados = self.documento_set.filter(tipo__obrigatorio=True).count()
 
+        codigos_documentos_extras = []
+
         if self.idade() >= 18:
             docs_obrigatorios_total += 2
 
+            codigos_documentos_maioridade = ['quitacao_eleitoral', 'titulo_eleitoral']
+            codigos_documentos_extras.extend(codigos_documentos_maioridade)
+
             docs_obrigatorios_enviados += self.documento_set.filter(
-                tipo__codigo__in=['quitacao_eleitoral', 'titulo_eleitoral']
+                tipo__codigo__in=codigos_documentos_maioridade
             ).count()
 
             if self.sexo == 'M':
                 docs_obrigatorios_total += 1
 
+                codigo_documento_maioridade_masculino = 'quitacao_militar'
+                codigos_documentos_extras.append(codigo_documento_maioridade_masculino)
+
                 docs_obrigatorios_enviados += self.documento_set.filter(
-                    tipo__codigo='quitacao_militar'
+                    tipo__codigo=codigo_documento_maioridade_masculino
                 ).count()
 
         if codigo_cota := self.cota and self.cota.codigo:
             if codigo_cota in ['baixa_renda', 'pcd']:
                 docs_obrigatorios_total += 1
                 codigo_documento = 'laudo_medico' if codigo_cota == 'pcd' else 'renda'
+
+                codigos_documentos_extras.append(codigo_documento)
 
                 docs_obrigatorios_enviados += self.documento_set.filter(
                     tipo__codigo=codigo_documento
@@ -101,13 +111,37 @@ class Aluno(models.Model):
         resumo_dados += ' '.join(map(lambda doc: doc.informacao.lower(), self.documento_set.exclude(informacao=None)))
         resumo_dados += ' '.join([self.nome.lower(), self.email.lower(), self.matricula.lower()])
 
+        documentos = []
+
+        if incluir_tabela_documentos:
+            tipos_documentos_obrigatorios = TipoDocumento.objects.filter(models.Q(obrigatorio=True) | models.Q(codigo__in=codigos_documentos_extras))
+            tipos_documentos_nao_obrigatorios = TipoDocumento.objects.exclude(id__in=tipos_documentos_obrigatorios.values_list('id', flat=True))
+
+            for tipo_documento in tipos_documentos_obrigatorios:
+                documentos.append({
+                    'nome': tipo_documento.nome,
+                    'obrigatorio': True,
+                    'enviado': self.documento_set.filter(tipo__id=tipo_documento.pk).exists()
+                })
+
+            for tipo_documento in tipos_documentos_nao_obrigatorios:
+                documentos.append({
+                    'nome': tipo_documento.nome,
+                    'obrigatorio': False,
+                    'enviado': self.documento_set.filter(tipo__id=tipo_documento.pk).exists()
+                })
+
+            documentos.sort(key=lambda documento: not documento['obrigatorio'])
+
         return {
             'biblioteca': True,
             'curso': self.curso_turma.curso.nome,
             'curso_id': str(self.curso_turma.curso.id),
             'disciplina': True,
             'docs': self.documento_set.count(),
-            'docs_obrigatorios_enviados': self.documento_set.filter(tipo__obrigatorio=True).count(),
+            'docs_total': docs_total,
+            'docs_obrigatorios_enviados': docs_obrigatorios_enviados,
+            'documentos': documentos,
             'matricula': self.matricula,
             'nome': self.nome,
             'situacao': situacao,
@@ -115,4 +149,5 @@ class Aluno(models.Model):
             'turma_id': str(self.curso_turma.turma.id),
             'resumo_dados': resumo_dados,
             'curso_turma_id': str(self.curso_turma.id),
+            'situacao_matricula': self.get_situacao_display(),
         }

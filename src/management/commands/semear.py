@@ -6,10 +6,10 @@ from src.models import Curso, Cota, Turma, TipoDocumento, User
 
 
 CURSOS = [
-    { 'nome': 'Técnico em Administração',             'codigo': 'ADM'  },
-    { 'nome': 'Técnico em Agropecuária',              'codigo': 'AGRO' },
-    { 'nome': 'Técnico em Informática para Internet', 'codigo': 'INFO' },
-    { 'nome': 'Técnico em Mineração',                 'codigo': 'MIN'  },
+    { 'nome': 'Técnico em Administração',             'codigo': 'ADM',  'matricula': '118AD', },
+    { 'nome': 'Técnico em Agropecuária',              'codigo': 'AGRO', 'matricula': '119AG', },
+    { 'nome': 'Técnico em Informática para Internet', 'codigo': 'INFO', 'matricula': '120II', },
+    { 'nome': 'Técnico em Mineração',                 'codigo': 'MIN',  'matricula': '121MI', },
 ]
 
 TIPOS_DOCUMENTOS = [

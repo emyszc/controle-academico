@@ -1,0 +1,105 @@
+{% extends 'compartilhado/pagina-basica.html' %}
+
+{% load filtros_customizados %}
+
+{% block conteudo_principal %}
+  <div class="d-flex flex-column gap-2">
+    <div class="d-flex justify-content-between">
+      <div class="d-flex gap-2">
+        {% if page.number != 1 %}
+          <a href="{% querystring page=1 %}" class="btn btn-outline-secondary" title="Primeira Página">
+            <i class="bi bi-chevron-double-left"></i>
+          </a>
+        {% else %}
+          <button disabled class="btn btn-outline-secondary">
+            <i class="bi bi-chevron-double-left"></i>
+          </button>
+        {% endif %}
+
+        {% if page.has_previous %}
+          <a href="{% querystring page=page.number|add:-1 %}" class="btn btn-outline-secondary" title="Página Anterior">
+            <i class="bi bi-chevron-left"></i>
+          </a>
+        {% else %}
+          <button disabled class="btn btn-outline-secondary">
+            <i class="bi bi-chevron-left"></i>
+          </button>
+        {% endif %}
+      </div>
+
+      <h4 class="d-flex text-success mb-0 text-center gap-2 align-items-center">
+        <i class="bi bi-list-columns"></i>
+
+        <span class="d-none d-md-block">Histórico  de</span>
+
+        Alterações
+      </h4>
+
+      <div class="d-flex gap-2">
+        {% if page.has_next %}
+          <a href="{% querystring page=page.number|add:1 %}" class="btn btn-outline-secondary" title="Próxima Página">
+            <i class="bi bi-chevron-right"></i>
+          </a>
+        {% else %}
+          <button disabled class="btn btn-outline-secondary">
+            <i class="bi bi-chevron-right"></i>
+          </button>
+        {% endif %}
+
+        {% if page.number != page.paginator.num_pages %}
+          <a href="{% querystring page=page.paginator.num_pages %}" class="btn btn-outline-secondary" title="Última Página">
+            <i class="bi bi-chevron-double-right"></i>
+          </a>
+        {% else %}
+          <button disabled class="btn btn-outline-secondary">
+            <i class="bi bi-chevron-double-right"></i>
+          </button>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-hover table-striped align-middle">
+        <thead>
+          {% partialdef cabecalho_tabela inline %}
+            <tr class="text-center">
+              <th>Alteração</th>
+              <th>Usuário</th>
+              <th>Data/Hora</th>
+              <th>Ações</th>
+            </tr>
+          {% endpartialdef %}
+        </thead>
+
+        <tbody>
+          {% for alteracao in page.object_list %}
+            <tr title="{{ alteracao.message }}">
+              <td>{{ alteracao.message|slice:':100' }}</td>
+              <td>{{ alteracao.targets_map.user.name }}</td>
+              <td class="text-center">{{ alteracao.timestamp|date:'d/m/Y, à\s H:i' }}</td>
+              <td class="text-center">
+                <span class="btn btn-outline-success" data-bs-toggle="collapse" href="#alteracao-{{ alteracao.id }}" title="Visualizar Mudança">
+                  <i class="bi bi-eye-fill"></i>
+                </span>
+              </td>
+            </tr>
+
+            <tr id="alteracao-{{ alteracao.id }}" class="collapse">
+              <td colspan="4">
+                <pre class="json-data px-2">{{ alteracao.data|jsonify }}</pre>
+              </td>
+            </tr>
+          {% empty %}
+            <tr class="text-center">
+              <td colspan="4">Nenhuma Alteração Encontrada</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+
+        <tfoot>
+          {% partial cabecalho_tabela %}
+        </tfoot>
+      </table>
+    </div>
+  </div>
+{% endblock %}

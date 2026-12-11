@@ -1,10 +1,15 @@
 
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, reverse
 
 
 def index(request):
     if not request.user.is_authenticated:
         return redirect('login')
 
-    return render(request, 'biblioteca/index.html')
+    return render(request, '404.html', {
+        'links': [
+            { 'label': 'Início', 'url': reverse('index') },
+            { 'label': 'Biblioteca', 'url': None },
+        ]
+    })
 

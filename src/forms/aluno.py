@@ -58,33 +58,26 @@ class DadosAcademicosForm(forms.ModelForm):
             documentos_obrigatorios = TipoDocumento.objects.filter(obrigatorio=True).count()
             documentos_faltando = documentos_obrigatorios - documentos_aluno
 
+            erros = []
+
             mensagem_basica = 'Aluno ainda não está apto para formar!'
 
             if self.instance.idade() >= 18:
                 if not self.instance.documento_set.filter(tipo__codigo='quitacao_eleitoral').exists():
                     documentos_faltando += 1
 
-                    self.add_error(
-                        'situacao',
-                        f'{mensagem_basica} Quitação Eleitoral não anexada!'
-                    )
+                    erros.append(f'{mensagem_basica} Quitação Eleitoral não anexada!')
 
                 if not self.instance.documento_set.filter(tipo__codigo='titulo_eleitoral').exists():
                     documentos_faltando += 1
 
-                    self.add_error(
-                        'situacao',
-                        f'{mensagem_basica} Título Eleitoral não anexado/informado!'
-                    )
+                    erros.append(f'{mensagem_basica} Título Eleitoral não anexado/informado!')
 
                 if self.instance.sexo == 'M':
                     if not self.instance.documento_set.filter(tipo__codigo='quitacao_militar').exists():
                         documentos_faltando += 1
 
-                        self.add_error(
-                            'situacao',
-                            f'{mensagem_basica} Quitação Militar não anexada!'
-                        )
+                        erros.append(f'{mensagem_basica} Quitação Militar não anexada!')
 
             if codigo_cota := self.instance.cota and self.instance.cota.codigo:
                 if (
@@ -93,10 +86,7 @@ class DadosAcademicosForm(forms.ModelForm):
                 ):
                     documentos_faltando += 1
 
-                    self.add_error(
-                        'situacao',
-                        f'{mensagem_basica} Comprovante de Renda não anexado!'
-                    )
+                    erros.append(f'{mensagem_basica} Comprovante de Renda não anexado!')
 
                 if (
                     codigo_cota == 'pcd'
@@ -104,16 +94,21 @@ class DadosAcademicosForm(forms.ModelForm):
                 ):
                     documentos_faltando += 1
 
-                    self.add_error(
-                        'situacao',
-                        f'{mensagem_basica} Laudo Médico não anexado!'
-                    )
+                    erros.append(f'{mensagem_basica} Laudo Médico não anexado!')
+
+            for tipo_documento in TipoDocumento.objects.filter(
+                obrigatorio=True
+            ).exclude(id__in=self.instance.documento_set.values_list('tipo__id', flat=True)):
+                erros.append(f'{mensagem_basica} {tipo_documento.nome} não anexado!')
 
             if documentos_faltando:
-                self.add_error(
-                    'situacao',
-                    f'Aluno ainda não está apto para formar! Há {documentos_faltando} documentos faltando!'
-                )
+                erros.append(f'{mensagem_basica} Há {documentos_faltando} documentos faltando!')
+
+            if self.instance.curso_turma.ano != 3:
+                erros.append(f'{mensagem_basica} Necessário estar no terceiro ano!')
+
+            for erro in erros[::-1]:
+                self.add_error('situacao', erro)
 
         return situacao
 
