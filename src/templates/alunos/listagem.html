@@ -1,0 +1,64 @@
+{% extends 'compartilhado/pagina-basica.html' %}
+
+{% block conteudo_principal %}
+  <div class="d-flex flex-column">
+    <div class="row p-4">
+      {% include 'compartilhado/form-busca-alunos.html' %}
+    </div>
+
+    <div class="row">
+      <div class="d-flex flex-column gap-2">
+        <div class="d-flex justify-content-between">
+          {% include 'compartilhado/paginacao-esquerda.html' %}
+
+          <h4 class="text-success d-flex gap-2 align-items-center">
+            <i class="bi bi-person-lines-fill"></i>
+            <span class="d-none d-md-block">Listagem de</span>Alunos
+          </h4>
+
+          {% include 'compartilhado/paginacao-direita.html' %}
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-hover table-striped align-middle">
+            <thead>
+              {% partialdef cabecalho_tabela inline %}
+                <tr>
+                  <th class="text-center">Aluno</th>
+                  <th class="text-center">Curso</th>
+                  <th class="text-center">Turma</th>
+                  <th class="text-center">Situação Acadêmica</th>
+                  <th class="text-center">Ações</th>
+                </tr>
+              {% endpartialdef %}
+            </thead>
+
+            <tbody>
+              {% for aluno in page.object_list %}
+                <tr>
+                  <td>{{ aluno.nome }}</td>
+                  <td>{{ aluno.ct.curso.nome }}</td>
+                  <td>Turma {{ aluno.ct.ano }}º Ano - Turma {{ aluno.ct.turma.nome }}</td>
+                  <td>{{ aluno.get_situacao_display }}</td>
+                  <td class="text-center">
+                    <a href="{% url 'aluno' aluno.matricula %}" class="btn btn-outline-primary">
+                      <i class="bi bi-eye-fill"></i>
+                    </a>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="5" class="text-center">Nenhum Aluno Encontrado</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+
+            <tfoot>
+              {% partial cabecalho_tabela %}
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

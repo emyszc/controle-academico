@@ -4,7 +4,12 @@ from django.db import models
 
 
 def caminho_documento_aluno(documento, nome_arquivo):
-    return f'documentos-alunos/{documento.aluno.id}/{nome_arquivo}'
+    if '.' in nome_arquivo:
+        extensao = f'.{nome_arquivo.split('.')[-1]}'
+    else:
+        extensao = ''
+
+    return f'documentos-alunos/{documento.aluno.id}/{documento.tipo.codigo}{extensao}'
 
 
 class Documento(models.Model):

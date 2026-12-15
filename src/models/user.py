@@ -3,7 +3,12 @@ from django.contrib.auth.models import AbstractUser
 
 
 def caminho_foto_servidor(usuario, nome_arquivo):
-    return f'fotos-perfis/{usuario.pk}/{nome_arquivo}'
+    if '.' in nome_arquivo:
+        extensao = f'.{nome_arquivo.split('.')[-1]}'
+    else:
+        extensao = ''
+
+    return f'fotos-perfis/{usuario.pk}/foto{extensao}'
 
 
 class User(AbstractUser):

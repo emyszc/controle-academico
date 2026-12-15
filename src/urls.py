@@ -34,7 +34,7 @@ from src.views import \
 urlpatterns = [
     path('', autenticacao.login, name='index'),
     path('admin/', admin.site.urls, name='admin'),
-    path('alunos/', alunos.cadastrar_aluno, name='cadastrar_aluno'),
+    path('alunos/', alunos.index, name='alunos'),
     path('alunos/<str:matricula>/', alunos.aluno, name='aluno'),
     path('alunos/<str:matricula>/enviar_documento/', alunos.enviar_documento, name='enviar_documento'),
     path('alunos/<str:matricula>/deletar/', alunos.deletar, name='deletar_aluno'),

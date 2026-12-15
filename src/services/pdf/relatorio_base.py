@@ -99,7 +99,7 @@ class RelatorioBase:
         largura, altura = canvas._pagesize
 
         header_width = largura - 2.4 * units.cm
-        header_height = header_width * 140 / 1055
+        header_height = header_width * 140 / 1055 - 10
 
         canvas.drawImage(
             str(cls._header),

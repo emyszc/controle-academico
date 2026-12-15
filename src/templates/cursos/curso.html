@@ -124,7 +124,7 @@
                                 <div id="confirmar_remocao_aluno_{{ aluno.matricula }}" class="modal fade" tabindex="-1">
                                   <div class="modal-dialog">
                                     <div class="modal-content">
-                                      <div class="modal-header text-bg-success d-flex align-items-center">
+                                      <div class="modal-header text-bg-danger d-flex align-items-center">
                                         <div class="d-flex gap-1">
                                           <i class="bi bi-person-fill-x fs-5"></i>
                                           <h4>Tem certeza?</h4>
@@ -133,28 +133,31 @@
 
                                       <div class="modal-body">
                                         <div class="d-flex flex-column">
-                                          <h5>Tem certeza que deseja excluir o(a) aluno(a)<br>{{aluno.nome}}?</h5>
-                                          <form method="POST" action="{% url 'deletar_aluno' aluno.matricula %}" class="d-flex justify-content-end w-100 gap-2">
-                                            {% csrf_token %}
-
-                                            <button type="submit" class="btn btn-outline-success border border-success">
-                                              <i class="bi bi-check-circle-fill"></i>
-                                              SIM, quero excluir
-                                            </button>
-
-                                            <button type="button" class="btn btn-outline-secondary border border-secondary" data-bs-dismiss="modal">
-                                              <i class="bi bi-x-circle-fill"></i>
-                                              NÃO
-                                            </button>
-                                          </form>
+                                          <h6>Tem certeza que deseja excluir o(a) aluno(a)<br>{{aluno.nome}}?</h6>
                                         </div>
+                                      </div>
+
+                                      <div class="modal-footer">
+                                        <form method="POST" action="{% url 'deletar_aluno' aluno.matricula %}" class="d-flex justify-content-end w-100 gap-2">
+                                          {% csrf_token %}
+
+                                          <button type="submit" class="btn btn-outline-danger border border-danger">
+                                            <i class="bi bi-check-circle-fill"></i>
+                                            SIM, quero excluir
+                                          </button>
+
+                                          <button type="button" class="btn btn-outline-secondary border border-secondary" data-bs-dismiss="modal">
+                                            <i class="bi bi-x-circle-fill"></i>
+                                            NÃO
+                                          </button>
+                                        </form>
                                       </div>
                                     </div>
                                   </div>
                                 </div>
 
                                 <a
-                                  href="{% url 'aluno' aluno.matricula %}"
+                                  href="{% url 'aluno' aluno.matricula %}{% querystring src='cursos' %}"
                                   class="d-flex gap-1 btn btn-outline-secondary btn-sm border border-secondary"
                                 >
                                   <i class="bi bi-eye"></i>
@@ -202,7 +205,7 @@
         </div>
 
         <div class="modal-body">
-          <form action="{% url 'cadastrar_aluno' %}" method="POST" class="d-flex flex-column gap-1">
+          <form action="{% url 'alunos' %}" method="POST" class="d-flex flex-column gap-1">
             {% csrf_token %}
 
             <div class="form-group">

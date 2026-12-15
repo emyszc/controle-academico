@@ -145,15 +145,15 @@
       </div>
 
       <div class="card-body">
-        <div class="d-flex justify-content-around row">
-          <div class="d-flex flex-column col-12 col-md-5">
+        <div class="d-flex justify-content-around row align-items-center">
+          <div class="d-flex flex-column col-12 col-md-4">
             <span class="fs-3">Curso</span>
-            <span class="fs-6">{{ aluno.curso_turma.curso.nome }}</span>
+            <span class="fs-6">{{ aluno.ct.curso.nome }}</span>
           </div>
 
-          <div class="d-flex flex-column col-12 col-md-5">
+          <div class="d-flex flex-column col-12 col-md-3">
             <span class="fs-3">Turma</span>
-            <span class="fs-6">{{ aluno.curso_turma.ano }}º ano - Turma {{ aluno.curso_turma.turma.nome }}</span>
+            <span class="fs-6">{{ aluno.ct.ano }}º ano - Turma {{ aluno.ct.turma.nome }}</span>
           </div>
 
           <div class="d-flex flex-column col-12 col-md-2">
@@ -171,6 +171,16 @@
               <div class="badge rounded-pill text-bg-primary">Formado</div>
             {% else %}
               <div class="badge rounded-pill text-bg-secondary">Inativo</div>
+            {% endif %}
+          </div>
+
+          <div class="d-flex flex-column col-12 col-md-3">
+            <span class="fs-3">Ano de Formação</span>
+
+            {% if aluno.ano_formacao %}
+              {{ aluno.ano_formacao }}
+            {% else %}
+              --
             {% endif %}
           </div>
         </div>
@@ -201,7 +211,7 @@
               </div>
 
               <div class="card-body">
-                <form action="{% url 'enviar_documento' aluno.matricula %}" method="POST" enctype="multipart/form-data" class="row">
+                <form action="{% url 'enviar_documento' aluno.matricula %}{% querystring %}" method="POST" enctype="multipart/form-data" class="row">
                   {% csrf_token %}
 
                   <input type="hidden" name="tipo" value="{{ documento.instance.tipo.pk }}"/>
@@ -336,7 +346,7 @@
         </div>
 
         <div class="modal-body">
-          <form method="POST" action="{% url 'aluno' aluno.matricula %}" class="d-flex flex-column gap-2">
+          <form method="POST" action="{% url 'aluno' aluno.matricula %}{% querystring %}" class="d-flex flex-column gap-2">
             {% csrf_token %} 
 
             <div class="d-flex flex-column gap-1">
@@ -448,7 +458,7 @@
         </div>
 
         <div class="modal-body">
-          <form method="POST" action="{% url 'atualizar_dados_academicos' aluno.matricula %}" class="d-flex flex-column gap-2">
+          <form method="POST" action="{% url 'atualizar_dados_academicos' aluno.matricula %}{% querystring %}" class="d-flex flex-column gap-2">
             {% csrf_token %}
 
             <div class="d-flex flex-column gap-1">
@@ -457,7 +467,7 @@
               <select name="curso" id="curso" class="form-select" onchange="alteraOpcoesTurmas(this)">
                 <option selected disabled>Selecione um Curso</option>
                 {% for curso in cursos %}
-                  <option value="{{ curso.pk }}" {% if curso == dados_academicos_form.instance.curso_turma.curso %}selected{% endif %}>{{ curso.nome }}</option>
+                  <option value="{{ curso.pk }}" {% if curso == dados_academicos_form.instance.ct.curso %}selected{% endif %}>{{ curso.nome }}</option>
                 {% endfor %}
               </select>
             </div>
@@ -473,12 +483,17 @@
             <div class="d-flex flex-column gap-1">
               <label for="situacao" class="form-label">Situação</label>
 
-              <select name="situacao" id="situacao" class="form-select">
+              <select name="situacao" id="situacao" class="form-select" onchange="alteraAnoFormacao(this);">
                 <option selected disabled>Selecione uma Situação</option>
                 {% for situacao in situacoes %}
                   <option value="{{ situacao|first }}" {% if situacao|first == dados_academicos_form.instance.situacao %}selected{% endif %}>{{ situacao }}</option>
                 {% endfor %}
               </select>
+            </div>
+
+            <div id="div_ano_formacao" class="d-none flex-column gap-1">
+              <label for="ano_formacao" class="form-label">Ano de Formação</label>
+              <input min="1" type="number" placeholder="Ano de Formação do Aluno" type="ano_formacao" name="ano_formacao" class="form-control" value="{{ dados_basicos_form.instance.ano_formacao }}">
             </div>
 
             <button type="submit" class="btn btn-success mt-3">
@@ -502,7 +517,7 @@
       {% for ano in anos %}
         <optgroup label="{{ ano }}º Ano">
           {% for curso_turma in dados_curso.cursos_turmas_por_ano|na_posicao:ano %}
-            <option value="{{ curso_turma.pk }}" {% if curso_turma == dados_academicos_form.instance.curso_turma %}selected{% endif %}>{{ ano }}º ano - Turma {{ curso_turma.turma.nome }}</option>
+            <option value="{{ curso_turma.pk }}" {% if curso_turma == dados_academicos_form.instance.ct %}selected{% endif %}>{{ ano }}º ano - Turma {{ curso_turma.turma.nome }}</option>
           {% empty %}
             <option disabled>Nenhuma Turma nesse Ano</option>
           {% endfor %}

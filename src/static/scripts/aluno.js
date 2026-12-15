@@ -66,9 +66,24 @@ function trataArquivoAnexado(input) {
   }
 }
 
+function alteraAnoFormacao(situacao) {
+  const divAnoFormacao = document.getElementById('div_ano_formacao')
+
+  if (situacao.value === 'F') {
+    divAnoFormacao.classList.remove('d-none')
+    divAnoFormacao.classList.add('d-flex')
+  } else {
+    divAnoFormacao.classList.remove('d-flex')
+    divAnoFormacao.classList.add('d-none')
+  }
+}
+
 document.addEventListener('DOMContentLoaded', function() {
   const elementoCurso = document.getElementById('curso')
+  const elementoSituacao = document.getElementById('situacao')
+
   alteraOpcoesTurmas(elementoCurso)
+  alteraAnoFormacao(elementoSituacao)
 
   for ( const arquivoInput of document.querySelectorAll('#card-documentos input[type="file"]') ) {
     arquivoInput.addEventListener('change', () => { trataArquivoAnexado(arquivoInput) })

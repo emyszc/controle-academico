@@ -5,27 +5,7 @@
 {% block conteudo_principal %}
   <div class="d-flex flex-column gap-2">
     <div class="d-flex justify-content-between">
-      <div class="d-flex gap-2">
-        {% if page.number != 1 %}
-          <a href="{% querystring page=1 %}" class="btn btn-outline-secondary" title="Primeira Página">
-            <i class="bi bi-chevron-double-left"></i>
-          </a>
-        {% else %}
-          <button disabled class="btn btn-outline-secondary">
-            <i class="bi bi-chevron-double-left"></i>
-          </button>
-        {% endif %}
-
-        {% if page.has_previous %}
-          <a href="{% querystring page=page.number|add:-1 %}" class="btn btn-outline-secondary" title="Página Anterior">
-            <i class="bi bi-chevron-left"></i>
-          </a>
-        {% else %}
-          <button disabled class="btn btn-outline-secondary">
-            <i class="bi bi-chevron-left"></i>
-          </button>
-        {% endif %}
-      </div>
+      {% include 'compartilhado/paginacao-esquerda.html' %}
 
       <h4 class="d-flex text-success mb-0 text-center gap-2 align-items-center">
         <i class="bi bi-list-columns"></i>
@@ -35,27 +15,7 @@
         Alterações
       </h4>
 
-      <div class="d-flex gap-2">
-        {% if page.has_next %}
-          <a href="{% querystring page=page.number|add:1 %}" class="btn btn-outline-secondary" title="Próxima Página">
-            <i class="bi bi-chevron-right"></i>
-          </a>
-        {% else %}
-          <button disabled class="btn btn-outline-secondary">
-            <i class="bi bi-chevron-right"></i>
-          </button>
-        {% endif %}
-
-        {% if page.number != page.paginator.num_pages %}
-          <a href="{% querystring page=page.paginator.num_pages %}" class="btn btn-outline-secondary" title="Última Página">
-            <i class="bi bi-chevron-double-right"></i>
-          </a>
-        {% else %}
-          <button disabled class="btn btn-outline-secondary">
-            <i class="bi bi-chevron-double-right"></i>
-          </button>
-        {% endif %}
-      </div>
+      {% include 'compartilhado/paginacao-direita.html' %} 
     </div>
 
     <div class="table-responsive">
