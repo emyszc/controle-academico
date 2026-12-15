@@ -1,4 +1,5 @@
 
+from django.db.models.functions import Coalesce
 import papertrail
 
 from django.core.paginator import Paginator
@@ -113,9 +114,15 @@ def index(request):
 
 
 def listagem_alunos(request):
-    alunos, busca, opcoes_busca = BuscaAlunos.buscar(request.GET, Aluno.objects.order_by('nome'))
+    alunos = Aluno.objects.annotate(
+        curso=Coalesce('curso_turma__curso__nome', 'ultimo_curso_turma__curso__nome'),
+        turma=Coalesce('curso_turma__turma__nome', 'ultimo_curso_turma__turma__nome'),
+        ano=Coalesce('curso_turma__ano', 'ultimo_curso_turma__ano'),
+    ).order_by('curso', '-ano', 'turma', 'nome')
 
-    paginator = Paginator(alunos, 15)
+    alunos, busca, opcoes_busca = BuscaAlunos.buscar(request.GET, alunos)
+
+    paginator = Paginator(alunos, request.GET.get('per_page', 10))
     page = paginator.page(request.GET.get('page', 1))
 
     return render(request, 'alunos/listagem.html', {

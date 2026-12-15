@@ -18,9 +18,7 @@ class CursoTurma(models.Model):
         ]
 
     def alunos_serializados(self):
-        docs_total = TipoDocumento.objects.count()
-
         return map(
-            lambda aluno: aluno.serializado(docs_total),
+            lambda aluno: aluno.serializado(),
             self.aluno_set.order_by('nome').all()
         )

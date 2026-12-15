@@ -220,7 +220,7 @@ class RelatorioAluno(RelatorioBase):
 
         data = [
             [
-                Paragraph('Documentos Cadastrados', self._estilos['label']),
+                Paragraph('Documentos Relacionados', self._estilos['label']),
                 Paragraph('Documentos Enviados', self._estilos['label']),
                 Paragraph('Documentos Obrigatórios Enviados', self._estilos['label']),
             ],
@@ -259,13 +259,18 @@ class RelatorioAluno(RelatorioBase):
         ]]
 
         for documento in documentos:
+            obrigatoriedade_documento = {
+                True: 'Sim',
+                False: 'Não'
+            }
+
             data.append([
                 Paragraph(
                     str(documento['nome']),
                     self._estilos['celula'],
                 ),
                 Paragraph(
-                    'Sim' if documento['obrigatorio'] else 'Não',
+                    obrigatoriedade_documento.get(documento['obrigatorio'], 'Não se Aplica'),
                     self._estilos['celula_centralizada'],
                 ),
                 Paragraph(

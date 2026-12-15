@@ -38,7 +38,7 @@
               <td>{{ alteracao.targets_map.user.name }}</td>
               <td class="text-center">{{ alteracao.timestamp|date:'d/m/Y, à\s H:i' }}</td>
               <td class="text-center">
-                <span class="btn btn-outline-success" data-bs-toggle="collapse" href="#alteracao-{{ alteracao.id }}" title="Visualizar Mudança">
+                <span class="btn btn-outline-success" data-bs-toggle="collapse" href="#alteracao-{{ alteracao.id }}" title="Visualizar Dados Enviados">
                   <i class="bi bi-eye-fill"></i>
                 </span>
               </td>
@@ -46,7 +46,25 @@
 
             <tr id="alteracao-{{ alteracao.id }}" class="collapse">
               <td colspan="4">
-                <pre class="json-data px-2">{{ alteracao.data|jsonify }}</pre>
+                {% if alteracao.data %}
+                  {% sem_valores_nulos alteracao.data as dados %}
+
+                  {% if dados %}
+                    <dt>Dados Enviados</dt>
+                    <dl class="ms-4">
+                      {% for chave, valor in dados %}
+                        {% if valor is not None %}
+                          <dt>{{ chave }}</dt>
+                          <dd class="ms-2">{{ valor }}</dd>
+                        {% endif %}
+                      {% endfor %}
+                    </dl>
+                  {% else %}
+                    Nenhum dado enviado!
+                  {% endif %}
+                {% else %}
+                    Nenhum dado enviado!
+                {% endif %}
               </td>
             </tr>
           {% empty %}

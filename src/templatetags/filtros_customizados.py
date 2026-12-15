@@ -38,3 +38,10 @@ def split(value, sep):
         return value[:sep], value[sep:]
 
     return str(value).split(sep)
+
+@register.simple_tag
+def sem_valores_nulos(object):
+    return list(filter(
+        lambda item: item[1] is not None and item[1] != '',
+        object.items()
+    ))

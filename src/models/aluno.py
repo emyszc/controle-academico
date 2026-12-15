@@ -66,18 +66,14 @@ class Aluno(models.Model):
 
         return anos
 
-    def situacao_documental(self, docs_total = None):
-        if docs_total is None:
-            docs_total = TipoDocumento.objects.count()
-
-        self.__docs_total = docs_total
-
+    def situacao_documental(self):
         self.__docs_obrigatorios_total = TipoDocumento.objects.filter(obrigatorio=True).count()
 
         self.__docs_enviados = self.documento_set.count()
         self.__docs_obrigatorios_enviados = self.documento_set.filter(tipo__obrigatorio=True).count()
 
         self.__codigos_documentos_extras = []
+        self.__codigos_documentos_opcionais = [ 'foto', 'nascimento' ]
 
         if self.idade() >= 18:
             self.__docs_obrigatorios_total += 2
@@ -109,8 +105,30 @@ class Aluno(models.Model):
                 self.__docs_obrigatorios_enviados += self.documento_set.filter(
                     tipo__codigo=codigo_documento
                 ).count()
-    
-        if self.__docs_enviados == self.__docs_total:
+
+        documentos_enviados = self.documento_set.filter(
+            tipo__codigo__in=self.__codigos_documentos_opcionais
+        ) | self.documento_set.filter(
+            tipo__codigo__in=self.__codigos_documentos_extras
+        ) | self.documento_set.filter(
+            tipo__obrigatorio=True
+        )
+
+        tipos_documento_enviavel = TipoDocumento.objects.filter(
+            codigo__in=self.__codigos_documentos_opcionais
+        ) | TipoDocumento.objects.filter(
+            codigo__in=self.__codigos_documentos_extras
+        ) | TipoDocumento.objects.filter(
+            obrigatorio=True
+        )
+
+        tipos_documento_enviavel_enviados = TipoDocumento.objects.filter(
+            id__in=documentos_enviados.values_list('tipo__id', flat=True)
+        )
+
+        self.__docs_total = tipos_documento_enviavel.count()
+
+        if not tipos_documento_enviavel.difference(tipos_documento_enviavel_enviados):
             situacao = 'completo'
         elif self.__docs_obrigatorios_enviados == self.__docs_obrigatorios_total:
             situacao = 'apto'
@@ -130,7 +148,8 @@ class Aluno(models.Model):
         documentos = []
 
         tipos_documentos_obrigatorios = TipoDocumento.objects.filter(models.Q(obrigatorio=True) | models.Q(codigo__in=self.__codigos_documentos_extras))
-        tipos_documentos_nao_obrigatorios = TipoDocumento.objects.exclude(id__in=tipos_documentos_obrigatorios.values_list('id', flat=True))
+        tipos_documentos_nao_obrigatorios = TipoDocumento.objects.filter(codigo__in=self.__codigos_documentos_opcionais)
+        tipos_documentos_nao_aplicaveis = TipoDocumento.objects.difference(tipos_documentos_obrigatorios | tipos_documentos_nao_obrigatorios)
 
         for tipo_documento in tipos_documentos_obrigatorios:
             documentos.append({
@@ -146,15 +165,22 @@ class Aluno(models.Model):
                 'enviado': self.documento_set.filter(tipo__id=tipo_documento.pk).exists()
             })
 
+        for tipo_documento in tipos_documentos_nao_aplicaveis:
+            documentos.append({
+                'nome': tipo_documento.nome,
+                'obrigatorio': None,
+                'enviado': self.documento_set.filter(tipo__id=tipo_documento.pk).exists()
+            })
+
         documentos.sort(key=lambda documento: not documento['obrigatorio'])
 
         return documentos
 
-    def serializado(self, docs_total = None, incluir_tabela_documentos = False):
+    def serializado(self, incluir_tabela_documentos = False):
         if self.__serializado:
             return self.__serializado
 
-        situacao = self.situacao_documental(docs_total) 
+        situacao = self.situacao_documental()
 
         documentos = self.tabela_documentos() if incluir_tabela_documentos else []
 

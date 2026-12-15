@@ -29,8 +29,19 @@
           <dd>{{ evento.timestamp|date:'d/m/Y, à\s H:i' }}</dd>
 
           {% if evento.data %}
-            <dt>Dados</dt>
-            <dd><pre class="json-data px-2">{{ evento.data|jsonify }}</pre></dd>
+            {% sem_valores_nulos evento.data as dados %}
+
+            {% if dados %}
+              <dt>Dados</dt>
+              <dl class="ms-4">
+                {% for chave, valor in dados %}
+                  {% if valor is not None %}
+                    <dt>{{ chave }}</dt>
+                    <dd class="ms-2">{{ valor }}</dd>
+                  {% endif %}
+                {% endfor %}
+              </dl>
+            {% endif %}
           {% endif %}
         </dl>
       </div>
